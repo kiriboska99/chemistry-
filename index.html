@@ -1,0 +1,2391 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ХимЛаб · ОГЭ" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>ХимЛаб · ОГЭ 2027</title>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (CYBER BENTO × DUOLINGO, 100% OFFLINE)
+       ========================================================================= */
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-2: #19243d;
+      --border: #23304d;
+      --border-light: #31436a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --rose: #f43f5e;
+      --rose-dark: #be123c;
+      --violet: #a855f7;
+      --violet-dark: #7e22ce;
+
+      --r-xl: 22px;
+      --r-lg: 16px;
+      --r-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* CRITICAL SCROLL FIX: Natural document scrolling, never overflow:hidden on html/body */
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    sub { font-size: 0.68em; vertical-align: sub; line-height: 0; }
+    sup { font-size: 0.68em; vertical-align: super; line-height: 0; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. APP SHELL & CARDS
+       ========================================================================= */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.08), transparent 36%),
+        var(--bg);
+      position: relative;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tactile 3D Pressable Buttons */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 18px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      position: relative;
+      text-align: center;
+    }
+
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+    .btn-3d:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-cyan { background: var(--cyan); color: #06131f; box-shadow: 0 4px 0 var(--cyan-dark); }
+    .btn-cyan:active:not(:disabled) { box-shadow: 0 1px 0 var(--cyan-dark); }
+
+    .btn-emerald { background: var(--emerald); color: #032217; box-shadow: 0 4px 0 var(--emerald-dark); }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 var(--emerald-dark); }
+
+    .btn-violet { background: var(--violet); color: #ffffff; box-shadow: 0 4px 0 var(--violet-dark); }
+    .btn-violet:active:not(:disabled) { box-shadow: 0 1px 0 var(--violet-dark); }
+
+    .btn-amber { background: var(--amber); color: #1f1202; box-shadow: 0 4px 0 var(--amber-dark); }
+    .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 var(--amber-dark); }
+
+    .btn-rose { background: var(--rose); color: #ffffff; box-shadow: 0 4px 0 var(--rose-dark); }
+    .btn-rose:active:not(:disabled) { box-shadow: 0 1px 0 var(--rose-dark); }
+
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border); box-shadow: 0 4px 0 #0d1322; }
+    .btn-ghost:active:not(:disabled) { box-shadow: 0 1px 0 #0d1322; }
+
+    /* =========================================================================
+       3. TOP HEADER & BOTTOM NAV
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: calc(6px + env(safe-area-inset-top));
+      z-index: 30;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .oge-ref-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+    .oge-ref-btn:active { transform: scale(0.95); }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(11, 15, 25, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1.5px solid var(--border);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 40;
+    }
+
+    .nav-tab {
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--dim);
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .nav-icon { font-size: 18px; line-height: 1; }
+
+    /* =========================================================================
+       4. TAB 1: LEARNING PATH (6 BLOCKS × 3 DIFFICULTY STARS)
+       ========================================================================= */
+    .endless-card {
+      padding: 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14)), var(--surface);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .block-card {
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .block-card:active:not(:disabled) { transform: scale(0.985); }
+    .block-card.locked { opacity: 0.52; cursor: not-allowed; }
+    .block-card.gold {
+      border-color: rgba(245, 158, 11, 0.75);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(19, 27, 46, 0.95));
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.18);
+    }
+
+    .block-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .block-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .block-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .star-on { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.55); }
+    .star-off { color: #334155; }
+
+    .block-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       5. DIFFICULTY SELECTION MODAL (3 LEVELS = 3 STARS)
+       ========================================================================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(5, 8, 16, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .sheet-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 14px 18px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-option {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-option.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.07); }
+    .level-option.ready { border-color: rgba(34, 211, 238, 0.55); background: rgba(34, 211, 238, 0.06); }
+    .level-option.locked { opacity: 0.55; }
+
+    .lvl-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       6. FULL-SCREEN LESSON OVERLAY (FIXED HEADER + SCROLLABLE BODY + FOOTER)
+       ========================================================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      max-height: 100dvh;
+    }
+
+    .lesson-shell {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lesson-top {
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lesson-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 14px 20px;
+    }
+
+    .lesson-footer {
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+      background: rgba(11, 15, 25, 0.96);
+      border-top: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .ex-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ex-type-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .ref-hint-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #67e8f9;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ex-prompt {
+      font-size: 17.5px;
+      font-weight: 800;
+      line-height: 1.34;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    /* Visual Choice Cards */
+    .choice-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .choice-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0c1220;
+      transition: all 0.14s ease;
+    }
+    .choice-btn.correct { border-color: var(--emerald); background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .choice-btn.wrong { border-color: var(--rose); background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+    .swatch-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255, 255, 255, 0.35); }
+
+    /* Slider Mechanic */
+    .slider-card { padding: 20px 16px; text-align: center; }
+    .slider-readout { font-size: 46px; font-weight: 900; color: var(--cyan); margin: 6px 0 14px; }
+    .slider-controls { display: flex; align-items: center; gap: 10px; }
+    .slider-step-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-2); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    input[type="range"].chem-range { -webkit-appearance: none; width: 100%; height: 10px; border-radius: 999px; background: var(--surface-2); outline: none; }
+    input[type="range"].chem-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--cyan); border: 3px solid #0b0f19; box-shadow: 0 0 14px rgba(34, 211, 238, 0.6); cursor: pointer; }
+
+    /* Tile Builder Mechanic */
+    .formula-slots { min-height: 64px; padding: 10px 12px; border-radius: 16px; border: 2px dashed var(--border-light); background: rgba(11, 15, 25, 0.6); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
+    .tile-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    .chem-tile { min-width: 54px; padding: 11px 16px; border-radius: 13px; border: 2px solid var(--border-light); background: var(--surface-2); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #0a0f1d; transition: transform 0.08s ease, opacity 0.15s ease; }
+    .chem-tile:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0a0f1d; }
+    .chem-tile.placed { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); color: #e0f2fe; }
+    .chem-tile.used { opacity: 0.22; pointer-events: none; }
+
+    /* Match Pairs Mechanic */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .match-col { display: flex; flex-direction: column; gap: 9px; }
+    .match-btn { min-height: 52px; padding: 10px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #0b101d; transition: all 0.14s ease; }
+    .match-btn.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); transform: scale(1.02); }
+    .match-btn.matched { border-color: var(--emerald); background: rgba(16, 185, 129, 0.15); color: #6ee7b7; opacity: 0.55; pointer-events: none; }
+    .match-btn.wrong-flash { border-color: var(--rose); background: rgba(244, 63, 94, 0.22); animation: shake 0.3s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    /* Lab Drop Flask */
+    .flask-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; margin-bottom: 12px; position: relative; }
+    .reagent-shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .bottle-btn { padding: 12px 10px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-2); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 4px 0 #0a0f1d; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bottle-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a0f1d; }
+    .bottle-btn.chosen { border-color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
+
+    /* Feedback Banner */
+    .feedback-bar { padding: 12px 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .feedback-bar.ok { background: rgba(16, 185, 129, 0.14); border: 1.5px solid var(--emerald); }
+    .feedback-bar.err { background: rgba(244, 63, 94, 0.14); border: 1.5px solid var(--rose); }
+
+    /* =========================================================================
+       7. OFFICIAL OGE REFERENCE MATERIALS MODAL (FULLSCREEN & INDEPENDENT SCROLL)
+       ========================================================================= */
+    .oge-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      max-height: 100dvh;
+    }
+
+    .oge-modal-head {
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .oge-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .oge-tab-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .oge-tab-btn.active {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .oge-modal-body {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+      max-width: 100%;
+    }
+
+    .ref-info-banner {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .ref-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-shrink: 0; }
+    .ref-search { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface); color: #fff; font-size: 13px; font-weight: 600; outline: none; }
+    .ref-search:focus { border-color: var(--cyan); }
+    .zoom-toggle { height: 38px; padding: 0 11px; border-radius: 11px; border: 1.5px solid var(--border-light); background: var(--surface-2); color: var(--cyan); font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    .table-scroller {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #080c15;
+      position: relative;
+    }
+
+    table.pt-table { border-collapse: separate; border-spacing: 3px; width: max-content; padding: 4px; }
+    table.pt-table th { background: #131b2e; color: var(--cyan); font-size: 11px; font-weight: 900; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+    table.pt-table thead th { position: sticky; top: 0; z-index: 10; }
+    table.pt-table tbody th.pt-per { position: sticky; left: 0; z-index: 9; background: #131b2e; color: var(--amber); min-width: 34px; font-size: 11px; }
+    table.pt-table thead th.pt-corner { position: sticky; left: 0; top: 0; z-index: 12; background: #19243d; color: var(--muted); }
+
+    .pt-cell { width: 66px; height: 58px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--surface); padding: 3px 4px; vertical-align: top; cursor: pointer; position: relative; }
+    .pt-large .pt-cell { width: 86px; height: 74px; padding: 5px 6px; }
+    .pt-cell.sub-A { border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.07); }
+    .pt-cell.sub-B { border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.08); }
+    .pt-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .pt-cell.selected { border-color: #ffffff !important; box-shadow: 0 0 0 2px var(--cyan), 0 0 16px rgba(34, 211, 238, 0.5); background: rgba(34, 211, 238, 0.22) !important; }
+    .pt-cell.search-hit { border-color: var(--amber) !important; box-shadow: 0 0 14px rgba(245, 158, 11, 0.65); }
+
+    .pt-top { display: flex; justify-content: space-between; align-items: center; font-size: 9px; line-height: 1; }
+    .pt-large .pt-top { font-size: 10.5px; }
+    .pt-z { font-weight: 800; color: #cbd5e1; }
+    .pt-sub-badge { font-weight: 900; padding: 1px 3px; border-radius: 4px; font-size: 8px; }
+    .sub-A .pt-sub-badge { background: rgba(34, 211, 238, 0.2); color: var(--cyan); }
+    .sub-B .pt-sub-badge { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; }
+    .pt-sym { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 2px; }
+    .pt-large .pt-sym { font-size: 20px; }
+    .sub-B .pt-sym { text-align: right; }
+    .pt-name { font-size: 8.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58px; }
+    .pt-large .pt-name { font-size: 10px; max-width: 74px; }
+    .pt-ar { font-size: 8.5px; color: #94a3b8; font-weight: 700; }
+    .pt-large .pt-ar { font-size: 10px; }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; flex-shrink: 0; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .f-chip { flex-shrink: 0; padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .f-chip.active { background: var(--cyan); border-color: var(--cyan); color: #06131f; }
+
+    table.sol-table { border-collapse: separate; border-spacing: 2px; width: max-content; padding: 4px; }
+    table.sol-table th { background: #131b2e; color: #e2e8f0; font-size: 11px; font-weight: 800; padding: 7px 6px; border-radius: 7px; border: 1px solid var(--border); text-align: center; min-width: 44px; }
+    table.sol-table thead th { position: sticky; top: 0; z-index: 10; }
+    table.sol-table tbody th.sol-anion { position: sticky; left: 0; z-index: 9; background: #131b2e; color: var(--cyan); min-width: 66px; text-align: left; padding-left: 8px; }
+    table.sol-table thead th.sol-corner { position: sticky; left: 0; top: 0; z-index: 12; background: #19243d; color: var(--muted); }
+
+    .sol-cell { width: 44px; height: 36px; border-radius: 7px; text-align: center; font-size: 13px; font-weight: 900; cursor: pointer; border: 1px solid transparent; }
+    .sol-R { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.28); }
+    .sol-M { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .sol-N { background: rgba(244, 63, 94, 0.22); color: #fb7185; border-color: rgba(244, 63, 94, 0.4); }
+    .sol-D { background: rgba(168, 85, 247, 0.18); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); }
+    .sol-dim { opacity: 0.16; }
+    .sol-cross { box-shadow: inset 0 0 0 1.5px rgba(34, 211, 238, 0.55); filter: brightness(1.25); }
+    .sol-active { box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(34, 211, 238, 0.7) !important; transform: scale(1.06); z-index: 5; position: relative; }
+
+    .series-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 2px; }
+    .activity-bar { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #10b981 0%, #22d3ee 45%, #f59e0b 75%, #f43f5e 100%); margin: 6px 0 4px; }
+    .series-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .metal-tile { padding: 12px 6px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: #fff; text-align: center; cursor: pointer; position: relative; }
+    .metal-tile.is-h { border-color: var(--amber); background: rgba(245, 158, 11, 0.18); color: #fde047; }
+    .metal-tile.before-h { border-color: rgba(34, 211, 238, 0.35); }
+    .metal-tile.after-h { border-color: rgba(244, 63, 94, 0.35); }
+    .metal-tile.cmp-1 { border-color: var(--cyan) !important; background: rgba(34, 211, 238, 0.22) !important; box-shadow: 0 0 14px rgba(34, 211, 238, 0.4); }
+    .metal-tile.cmp-2 { border-color: var(--violet) !important; background: rgba(168, 85, 247, 0.22) !important; box-shadow: 0 0 14px rgba(168, 85, 247, 0.4); }
+    .metal-idx { position: absolute; top: 4px; left: 6px; font-size: 9px; color: var(--dim); font-weight: 800; }
+    .metal-sym { font-size: 18px; font-weight: 900; }
+    .metal-ru { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* =========================================================================
+       8. SVG ANIMATIONS & SANDBOX
+       ========================================================================= */
+    @keyframes bubbleRise { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-48px); opacity: 0; } }
+    .svg-bubble { animation: bubbleRise 1.3s ease-in infinite; }
+    .svg-bubble-2 { animation: bubbleRise 1.6s ease-in 0.4s infinite; }
+    .svg-bubble-3 { animation: bubbleRise 1.1s ease-in 0.8s infinite; }
+    @keyframes settleDown { 0% { transform: translateY(-16px); opacity: 0; } 100% { transform: translateY(0); opacity: 0.95; } }
+    .svg-precip { animation: settleDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .bohr-orbit-1 { transform-origin: 100px 100px; animation: orbitSpin 7s linear infinite; }
+    .bohr-orbit-2 { transform-origin: 100px 100px; animation: orbitSpin 11s linear infinite reverse; }
+    .bohr-orbit-3 { transform-origin: 100px 100px; animation: orbitSpin 15s linear infinite; }
+    .bohr-orbit-4 { transform-origin: 100px 100px; animation: orbitSpin 19s linear infinite reverse; }
+
+    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .sub-tab-btn { padding: 11px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .sub-tab-btn.active { background: rgba(34, 211, 238, 0.14); border-color: var(--cyan); color: var(--cyan); }
+
+    .el-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; }
+    .el-cell { aspect-ratio: 1 / 1.05; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-2); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .el-cell.metal { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.08); }
+    .el-cell.nonmetal { border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.08); }
+    .el-cell.noble { border-color: rgba(168, 85, 247, 0.45); background: rgba(168, 85, 247, 0.1); }
+    .el-cell.selected { border-color: #ffffff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
+    .el-num { font-size: 9px; color: var(--muted); position: absolute; top: 4px; left: 6px; }
+    .el-sym { font-size: 16px; font-weight: 900; }
+
+    .ph-strip-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .ph-pill { padding: 7px 4px; border-radius: 10px; text-align: center; font-size: 11px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.14); }
+
+    /* Utilities */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .p-4 { padding: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-bar">
+      <div class="flex items-center gap-2">
+        <div class="stat-chip" title="Дневная серия">
+          <span>🔥</span>
+          <span id="hdrStreak" class="mono" style="color:var(--amber)">0</span>
+        </div>
+        <div class="stat-chip" title="Опыт XP">
+          <span>⚡</span>
+          <span id="hdrXp" class="mono" style="color:var(--cyan)">0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="hdrMaterialsBtn" class="oge-ref-btn">📘 Материалы ОГЭ</button>
+        <button id="soundBtn" class="sound-btn" aria-label="Звук">🔊</button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: ПУТЬ ==================== -->
+    <main id="tab-path">
+      <div class="card endless-card">
+        <div class="flex items-center justify-between mb-2">
+          <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--cyan);">♻️ Бесконечный цикл</span>
+          <span id="endlessErrorsTag" style="font-size:11px;font-weight:700;color:var(--amber);"></span>
+        </div>
+        <h2 style="font-size:17px;font-weight:900;margin-bottom:4px;">Ежедневная смена</h2>
+        <p style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:12px;">
+          Адаптивный микс из открытых уровней + приоритет твоих ошибок. Пользуйся 📘 Материалами ОГЭ как на экзамене!
+        </p>
+        <button id="startEndlessBtn" class="btn-3d btn-cyan w-full">Начать смену (6 заданий) ▶</button>
+      </div>
+
+      <div id="blocksContainer" class="blocks-list"></div>
+    </main>
+
+    <!-- ==================== TAB 2: ПЕСОЧНИЦА ==================== -->
+    <main id="tab-sandbox" class="hidden">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" data-sub="atom">⚛️ Атом-сканер</button>
+        <button class="sub-tab-btn" data-sub="reactor">🧪 Реактор</button>
+      </div>
+
+      <div id="sandbox-atom">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span id="atomTypeBadge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,0.15);color:var(--cyan);">Неметалл</span>
+              <h2 id="atomName" style="font-size:20px;font-weight:900;margin-top:4px;">Водород (H)</h2>
+            </div>
+            <div class="text-center" style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 12px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">ЗАРЯД</div>
+              <div id="atomZ" class="mono" style="font-size:20px;font-weight:900;color:var(--cyan);">+1</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center" id="bohrSvgWrap" style="height:200px;"></div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">СЛОИ</div>
+              <div id="atomShells" class="mono" style="font-size:13px;font-weight:800;margin-top:2px;">1</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">ПЕР. / ГР.</div>
+              <div id="atomPG" class="mono" style="font-size:13px;font-weight:800;margin-top:2px;">1 / IA</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">ОКСИД</div>
+              <div id="atomOxide" class="mono" style="font-size:13px;font-weight:800;margin-top:2px;">H<sub>2</sub>O</div>
+            </div>
+          </div>
+          <p id="atomFact" style="font-size:12px;color:#cbd5e1;margin-top:10px;line-height:1.4;background:rgba(255,255,255,0.03);padding:10px;border-radius:12px;border:1px solid var(--border);"></p>
+        </div>
+
+        <div class="el-grid" id="elementsGrid"></div>
+      </div>
+
+      <div id="sandbox-reactor" class="hidden">
+        <div class="card p-4">
+          <div class="text-center mb-2">
+            <h2 style="font-size:17px;font-weight:900;">Смешиватель реактивов</h2>
+            <p style="font-size:12px;color:var(--muted);">Выбери 2 вещества или индикатор и посмотри эффект</p>
+          </div>
+
+          <div class="flex items-center justify-center" id="reactorFlaskWrap" style="height:175px;"></div>
+
+          <div id="reactorResultBox" style="background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;text-align:center;">
+            <div id="reactorEffectTitle" style="font-size:14px;font-weight:800;color:var(--cyan);">Готов к опыту</div>
+            <div id="reactorEquation" class="mono" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Выбери пару реагентов ниже</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;">Вещество 1</label>
+              <select id="reag1" style="width:100%;padding:10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);color:#fff;font-weight:700;font-size:13px;outline:none;">
+                <option value="FeCl3">FeCl₃ (хлорид железа III)</option>
+                <option value="CuSO4">CuSO₄ (сульфат меди II)</option>
+                <option value="AgNO3">AgNO₃ (нитрат серебра)</option>
+                <option value="BaCl2">BaCl₂ (хлорид бария)</option>
+                <option value="Na2CO3">Na₂CO₃ (карбонат натрия)</option>
+                <option value="HCl">HCl (соляная кислота)</option>
+                <option value="NaOH">NaOH (щёлочь)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;">Вещество 2 / Индикатор</label>
+              <select id="reag2" style="width:100%;padding:10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);color:#fff;font-weight:700;font-size:13px;outline:none;">
+                <option value="NaOH">NaOH (щёлочь)</option>
+                <option value="HCl">HCl (соляная кислота)</option>
+                <option value="Na2SO4">Na₂SO₄ (сульфат натрия)</option>
+                <option value="NaCl">NaCl (хлорид натрия)</option>
+                <option value="KI">KI (иодид калия)</option>
+                <option value="Phen">Фенолфталеин (индик.)</option>
+                <option value="Litmus">Лакмус (индик.)</option>
+                <option value="MO">Метилоранж (индик.)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="mixBtn" class="btn-3d btn-emerald w-full">Смешать! ⚗️</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: ПРОФИЛЬ ==================== -->
+    <main id="tab-profile" class="hidden">
+      <div class="card p-4 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Текущий ранг</div>
+            <h2 id="profRank" style="font-size:22px;font-weight:900;color:var(--cyan);">Стажёр</h2>
+          </div>
+          <div style="font-size:34px;">🧪</div>
+        </div>
+        <div class="prog-track mb-2"><div id="profRankBar" class="prog-fill" style="width:0%"></div></div>
+        <div id="profNextRank" style="font-size:12px;color:var(--muted);">До следующего ранга: 100 XP</div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;">
+            <div style="font-size:11px;color:var(--muted);">Звёзды</div>
+            <div id="profStars" class="mono" style="font-size:18px;font-weight:900;color:var(--amber);margin-top:2px;">0/18</div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;">
+            <div style="font-size:11px;color:var(--muted);">Всего XP</div>
+            <div id="profXp" class="mono" style="font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;">0</div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;">
+            <div style="font-size:11px;color:var(--muted);">Серия</div>
+            <div id="profStreak" class="mono" style="font-size:18px;font-weight:900;color:var(--emerald);margin-top:2px;">0 дн.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-3" style="border-color:rgba(244,63,94,0.4);">
+        <div class="flex items-center justify-between mb-2">
+          <h3 style="font-size:15px;font-weight:800;color:#fda4af;">🎯 Зона ошибок</h3>
+          <span id="profErrCount" class="mono" style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(244,63,94,0.18);color:var(--rose);">0</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          Все сложные вопросы, в которых ты ошибся, попадают сюда. Разбери их, чтобы закрепить тему.
+        </p>
+        <button id="startErrorReviewBtn" class="btn-3d btn-rose w-full">Разобрать ошибки</button>
+      </div>
+
+      <div class="card p-4 mb-3">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:12px;">Звёзды по блокам ОГЭ</h3>
+        <div id="profMasteryList" class="flex flex-col gap-3"></div>
+      </div>
+
+      <div class="text-center mt-3">
+        <button id="openResetModalBtn" style="background:transparent;border:none;color:var(--dim);font-size:12px;font-weight:700;cursor:pointer;padding:10px;">
+          Сбросить весь прогресс
+        </button>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-tab active" data-tab="path">
+        <span class="nav-icon">🗺️</span><span>Путь</span>
+      </button>
+      <button class="nav-tab" data-tab="sandbox">
+        <span class="nav-icon">⚗️</span><span>Песочница</span>
+      </button>
+      <button class="nav-tab" data-tab="materials-trigger">
+        <span class="nav-icon">📘</span><span>Материалы</span>
+      </button>
+      <button class="nav-tab" data-tab="profile">
+        <span class="nav-icon">🏆</span><span>Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== DIFFICULTY SELECTION MODAL ==================== -->
+  <div id="diffModal" class="sheet-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div style="min-width:0;">
+          <div id="diffBlockTitle" style="font-size:16px;font-weight:900;color:#fff;">Блок 1</div>
+          <div id="diffBlockSub" style="font-size:12px;color:var(--muted);margin-top:2px;">Выбери уровень сложности</div>
+        </div>
+        <button id="closeDiffModalBtn" class="close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="diffLevelsList" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN LESSON OVERLAY ==================== -->
+  <div id="lessonOverlay" class="overlay hidden">
+    <div class="lesson-shell">
+      <div class="lesson-top">
+        <button id="closeLessonBtn" class="close-btn" aria-label="Закрыть">✕</button>
+        <div class="prog-track"><div id="lessonProgFill" class="prog-fill"></div></div>
+        <button id="inLessonMaterialsBtn" class="oge-ref-btn">📘 ОГЭ</button>
+      </div>
+      <div id="lessonScroll" class="lesson-scroll"></div>
+      <div id="lessonFooter" class="lesson-footer hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN OFFICIAL OGE MATERIALS MODAL ==================== -->
+  <div id="ogeModal" class="oge-modal hidden">
+    <div class="oge-modal-head">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span style="font-size:18px;">📘</span>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.1;">Материалы ОГЭ</div>
+            <div style="font-size:10.5px;color:var(--emerald);font-weight:700;">Официальные справочники · Без штрафа XP</div>
+          </div>
+        </div>
+        <button id="closeOgeModalBtn" class="close-btn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="oge-tabs" id="ogeTabs">
+        <button class="oge-tab-btn active" data-ogetab="pt">Менделеев</button>
+        <button class="oge-tab-btn" data-ogetab="sol">Растворимость</button>
+        <button class="oge-tab-btn" data-ogetab="series">Ряд металлов</button>
+      </div>
+    </div>
+
+    <div class="oge-modal-body">
+      <div id="oge-panel-pt" class="flex flex-col" style="flex:1;overflow:hidden;">
+        <div id="ptInfoBanner" class="ref-info-banner">
+          Нажми на любой элемент в таблице, чтобы увидеть №, период, группу (A/Б) и A<sub>r</sub>.
+        </div>
+        <div class="ref-toolbar">
+          <input id="ptSearchInput" class="ref-search" type="text" placeholder="Поиск: S, Сера, 16..." />
+          <button id="ptZoomBtn" class="zoom-toggle">🔍 Крупно</button>
+        </div>
+        <div class="table-scroller" id="ptScroller"></div>
+      </div>
+
+      <div id="oge-panel-sol" class="hidden flex flex-col" style="flex:1;overflow:hidden;">
+        <div id="solInfoBanner" class="ref-info-banner">
+          Нажми на любую ячейку — подсветится перекрестие и формула вещества.
+        </div>
+        <div class="filter-row" id="solFilters">
+          <button class="f-chip active" data-solf="all">Все</button>
+          <button class="f-chip" data-solf="Н">Осадки (Н)</button>
+          <button class="f-chip" data-solf="М">Малораств. (М)</button>
+          <button class="f-chip" data-solf="–">Разлаг. (–)</button>
+        </div>
+        <div class="table-scroller" id="solScroller"></div>
+      </div>
+
+      <div id="oge-panel-series" class="hidden flex flex-col" style="flex:1;overflow:hidden;">
+        <div id="seriesInfoBanner" class="ref-info-banner">
+          Нажми на два металла (или металл и H), чтобы сравнить их активность в ряду напряжений.
+        </div>
+        <div class="series-wrap">
+          <div class="flex justify-between" style="font-size:11px;font-weight:800;">
+            <span style="color:var(--emerald);">← Активнее (вытесняет правых)</span>
+            <span style="color:var(--rose);">Пассивнее →</span>
+          </div>
+          <div class="activity-bar"></div>
+          <div class="series-grid" id="seriesGrid"></div>
+          <div class="card p-4 mt-3" style="font-size:12px;color:#cbd5e1;line-height:1.45;">
+            <strong style="color:var(--amber);">Как пользоваться на ОГЭ:</strong><br/>
+            • Металлы <strong>левее (H)</strong> вытесняют водород H<sub>2</sub> из разбавленных кислот (HCl, H<sub>2</sub>SO<sub>4</sub>).<br/>
+            • Более активный металл (левее) вытесняет менее активный (правее) из растворов его солей (кроме щелочных Li, K, Ba, Ca, Na — они сначала реагируют с водой).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="resetModal" class="sheet-backdrop hidden">
+    <div class="sheet-card text-center" style="padding:18px;">
+      <div style="font-size:34px;margin-bottom:8px;">⚠️</div>
+      <h3 style="font-size:17px;font-weight:900;margin-bottom:6px;">Сбросить прогресс?</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+        Весь опыт XP, серия дней, звёзды уровней и очередь ошибок будут удалены с этого устройства.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button id="cancelResetBtn" class="btn-3d btn-ghost">Отмена</button>
+        <button id="confirmResetBtn" class="btn-3d btn-rose">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZED SOUND ENGINE
+    // =========================================================================
+    const AudioFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      },
+      tone(f1, f2, type, dur, vol = 0.1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, this.ctx.currentTime);
+          if (f2) o.frequency.exponentialRampToValueAtTime(f2, this.ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          o.start();
+          o.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      pop() { this.tone(520, 740, 'sine', 0.06, 0.07); },
+      chime() {
+        this.tone(523, 659, 'triangle', 0.12, 0.1);
+        setTimeout(() => this.tone(784, 1046, 'triangle', 0.16, 0.1), 80);
+      },
+      bubble() {
+        this.tone(300, 650, 'sine', 0.09, 0.08);
+        setTimeout(() => this.tone(420, 880, 'sine', 0.09, 0.07), 90);
+      },
+      err() { this.tone(180, 110, 'sawtooth', 0.2, 0.09); },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.02, 'triangle', 0.2, 0.1), i * 85));
+      }
+    };
+
+    // =========================================================================
+    // 2. OFFICIAL OGE REFERENCE DATA (PERIODIC TABLE, SOLUBILITY, SERIES)
+    // =========================================================================
+    const GROUPS_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+    const PT_ROWS = [
+      { period: '1', row: '1', cells: [[1,'H','Водород','1','A',0], null, null, null, null, null, null, [2,'He','Гелий','4','A',7]] },
+      { period: '2', row: '2', cells: [[3,'Li','Литий','7','A',0], [4,'Be','Бериллий','9','A',1], [5,'B','Бор','11','A',2], [6,'C','Углерод','12','A',3], [7,'N','Азот','14','A',4], [8,'O','Кислород','16','A',5], [9,'F','Фтор','19','A',6], [10,'Ne','Неон','20','A',7]] },
+      { period: '3', row: '3', cells: [[11,'Na','Натрий','23','A',0], [12,'Mg','Магний','24','A',1], [13,'Al','Алюминий','27','A',2], [14,'Si','Кремний','28','A',3], [15,'P','Фосфор','31','A',4], [16,'S','Сера','32','A',5], [17,'Cl','Хлор','35,5','A',6], [18,'Ar','Аргон','40','A',7]] },
+      { period: '4', row: '4', cells: [[19,'K','Калий','39','A',0], [20,'Ca','Кальций','40','A',1], [21,'Sc','Скандий','45','Б',2], [22,'Ti','Титан','48','Б',3], [23,'V','Ванадий','51','Б',4], [24,'Cr','Хром','52','Б',5], [25,'Mn','Марганец','55','Б',6], [26,'Fe','Железо','56','Б',7]] },
+      { period: '4', row: '5', cells: [[29,'Cu','Медь','64','Б',0], [30,'Zn','Цинк','65','Б',1], [31,'Ga','Галлий','70','A',2], [32,'Ge','Германий','73','A',3], [33,'As','Мышьяк','75','A',4], [34,'Se','Селен','79','A',5], [35,'Br','Бром','80','A',6], [36,'Kr','Криптон','84','A',7]] },
+      { period: '5', row: '6', cells: [[37,'Rb','Рубидий','85','A',0], [38,'Sr','Стронций','88','A',1], [39,'Y','Иттрий','89','Б',2], [40,'Zr','Цирконий','91','Б',3], [41,'Nb','Ниобий','93','Б',4], [42,'Mo','Молибден','96','Б',5], [43,'Tc','Технеций','98','Б',6], [44,'Ru','Рутений','101','Б',7]] },
+      { period: '5', row: '7', cells: [[47,'Ag','Серебро','108','Б',0], [48,'Cd','Кадмий','112','Б',1], [49,'In','Индий','115','A',2], [50,'Sn','Олово','119','A',3], [51,'Sb','Сурьма','122','A',4], [52,'Te','Теллур','128','A',5], [53,'I','Иод','127','A',6], [54,'Xe','Ксенон','131','A',7]] },
+      { period: '6', row: '8', cells: [[55,'Cs','Цезий','133','A',0], [56,'Ba','Барий','137','A',1], [57,'La','Лантан','139','Б',2], [72,'Hf','Гафний','178','Б',3], [73,'Ta','Тантал','181','Б',4], [74,'W','Вольфрам','184','Б',5], [75,'Re','Рений','186','Б',6], [78,'Pt','Платина','195','Б',7]] },
+      { period: '6', row: '9', cells: [[79,'Au','Золото','197','Б',0], [80,'Hg','Ртуть','201','Б',1], [81,'Tl','Таллий','204','A',2], [82,'Pb','Свинец','207','A',3], [83,'Bi','Висмут','209','A',4], [84,'Po','Полоний','209','A',5], [85,'At','Астат','210','A',6], [86,'Rn','Радон','222','A',7]] },
+      { period: '7', row: '10', cells: [[87,'Fr','Франций','223','A',0], [88,'Ra','Радий','226','A',1], [89,'Ac','Актиний','227','Б',2], null, null, null, null, null] }
+    ];
+
+    const SOL_CATIONS = [
+      { sym: 'H⁺', f: 'H', q: 1 }, { sym: 'Li⁺', f: 'Li', q: 1 }, { sym: 'K⁺', f: 'K', q: 1 },
+      { sym: 'Na⁺', f: 'Na', q: 1 }, { sym: 'NH₄⁺', f: 'NH₄', q: 1, poly: true },
+      { sym: 'Ba²⁺', f: 'Ba', q: 2 }, { sym: 'Ca²⁺', f: 'Ca', q: 2 }, { sym: 'Mg²⁺', f: 'Mg', q: 2 },
+      { sym: 'Al³⁺', f: 'Al', q: 3 }, { sym: 'Cr³⁺', f: 'Cr', q: 3 }, { sym: 'Fe²⁺', f: 'Fe', q: 2 },
+      { sym: 'Fe³⁺', f: 'Fe', q: 3 }, { sym: 'Mn²⁺', f: 'Mn', q: 2 }, { sym: 'Zn²⁺', f: 'Zn', q: 2 },
+      { sym: 'Ag⁺', f: 'Ag', q: 1 }, { sym: 'Pb²⁺', f: 'Pb', q: 2 }, { sym: 'Cu²⁺', f: 'Cu', q: 2 }
+    ];
+
+    const SOL_ANIONS = [
+      { sym: 'OH⁻', f: 'OH', q: 1, poly: true, vals:     'РРРРРРМННННННН–НН' },
+      { sym: 'F⁻', f: 'F', q: 1, vals:                   'РМРРРМННММММРМРМР' },
+      { sym: 'Cl⁻', f: 'Cl', q: 1, vals:                 'РРРРРРРРРРРРРРНМР' },
+      { sym: 'Br⁻', f: 'Br', q: 1, vals:                 'РРРРРРРРРРРРРРНМР' },
+      { sym: 'I⁻', f: 'I', q: 1, vals:                   'РРРРРРРРРРР–РРНМ–' },
+      { sym: 'S²⁻', f: 'S', q: 2, vals:                  'РРРРРР–Н––Н–ННННН' },
+      { sym: 'SO₃²⁻', f: 'SO₃', q: 2, poly: true, vals:  'РРРРРНММ––Н–НННН–' },
+      { sym: 'SO₄²⁻', f: 'SO₄', q: 2, poly: true, vals:  'РРРРРНМРРРРРРРМНР' },
+      { sym: 'NO₃⁻', f: 'NO₃', q: 1, poly: true, vals:   'РРРРРРРРРРРРРРРРР' },
+      { sym: 'PO₄³⁻', f: 'PO₄', q: 3, poly: true, vals:  'РНРРРНННННННННННН' },
+      { sym: 'CO₃²⁻', f: 'CO₃', q: 2, poly: true, vals:  'РМРРРННН––Н–НННН–' },
+      { sym: 'SiO₃²⁻', f: 'SiO₃', q: 2, poly: true, vals:'ННРР–НННН–Н–НН–Н–' },
+      { sym: 'CH₃COO⁻', f: 'CH₃COO', q: 1, poly: true, vals:'РРРРРРРР–РР–РРМРР' }
+    ];
+
+    const SOL_DESC = {
+      'Р': 'растворимо в воде',
+      'М': 'малорастворимо',
+      'Н': 'нерастворимо (осадок ↓)',
+      '–': 'разлагается водой или не существует'
+    };
+
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+    function toSub(n) { return n <= 1 ? '' : String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]); }
+    function makeSaltFormula(cat, an) {
+      if (cat.f === 'H' && an.f === 'OH') return 'H₂O';
+      if (an.f === 'CH₃COO') {
+        if (cat.f === 'H') return 'CH₃COOH';
+        const cPart = cat.poly && an.q > 1 ? `(${cat.f})${toSub(an.q)}` : `${cat.f}${toSub(an.q)}`;
+        const aPart = cat.q > 1 ? `(CH₃COO)${toSub(cat.q)}` : 'CH₃COO';
+        return aPart + cPart;
+      }
+      const g = gcd(cat.q, an.q);
+      const cCnt = an.q / g, aCnt = cat.q / g;
+      const cStr = (cat.poly && cCnt > 1) ? `(${cat.f})${toSub(cCnt)}` : `${cat.f}${toSub(cCnt)}`;
+      const aStr = (an.poly && aCnt > 1) ? `(${an.f})${toSub(aCnt)}` : `${an.f}${toSub(aCnt)}`;
+      return cStr + aStr;
+    }
+
+    const SERIES_METALS = [
+      { sym: 'Li', ru: 'Литий' }, { sym: 'K', ru: 'Калий' }, { sym: 'Ba', ru: 'Барий' },
+      { sym: 'Ca', ru: 'Кальций' }, { sym: 'Na', ru: 'Натрий' }, { sym: 'Mg', ru: 'Магний' },
+      { sym: 'Al', ru: 'Алюминий' }, { sym: 'Mn', ru: 'Марганец' }, { sym: 'Zn', ru: 'Цинк' },
+      { sym: 'Cr', ru: 'Хром' }, { sym: 'Fe', ru: 'Железо' }, { sym: 'Ni', ru: 'Никель' },
+      { sym: 'Sn', ru: 'Олово' }, { sym: 'Pb', ru: 'Свинец' }, { sym: '(H)', ru: 'Водород', isH: true },
+      { sym: 'Cu', ru: 'Медь' }, { sym: 'Hg', ru: 'Ртуть' }, { sym: 'Ag', ru: 'Серебро' },
+      { sym: 'Pt', ru: 'Платина' }, { sym: 'Au', ru: 'Золото' }
+    ];
+
+    // =========================================================================
+    // 3. SVG GENERATORS (FLASK & BOHR ATOM)
+    // =========================================================================
+    function renderFlaskSVG({ liquid = 'rgba(34,211,238,0.22)', precip = null, bubbles = false, label = '' } = {}) {
+      const bubbleSVG = bubbles ? `
+        <circle cx="52" cy="118" r="4" fill="#ffffff" opacity="0.7" class="svg-bubble"/>
+        <circle cx="64" cy="122" r="3" fill="#ffffff" opacity="0.6" class="svg-bubble-2"/>
+        <circle cx="46" cy="125" r="2.5" fill="#ffffff" opacity="0.7" class="svg-bubble-3"/>
+      ` : '';
+      const precipSVG = precip ? `
+        <path d="M26 122 Q55 112 84 122 L88 130 Q55 138 22 130 Z" fill="${precip}" class="svg-precip"/>
+      ` : '';
+      return `
+        <svg viewBox="0 0 110 150" style="width:110px;height:142px;overflow:visible;">
+          <path d="M38 72 L72 72 L90 124 Q94 136 80 138 L30 138 Q16 136 20 124 Z" fill="${liquid}" style="transition:fill 0.45s ease;"/>
+          ${precipSVG}
+          ${bubbleSVG}
+          <path d="M40 16 H70 M44 16 V54 L18 122 Q13 138 30 140 H80 Q97 138 92 122 L66 54 V16"
+                fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 108 L26 123" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.35"/>
+          ${label ? `<text x="55" y="106" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${label}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    function renderBohrSVG(el) {
+      const radii = [30, 50, 70, 88];
+      let rings = '';
+      el.shells.forEach((count, sIdx) => {
+        const r = radii[sIdx];
+        let dots = '';
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2;
+          const cx = (100 + r * Math.cos(ang)).toFixed(1);
+          const cy = (100 + r * Math.sin(ang)).toFixed(1);
+          dots += `<circle cx="${cx}" cy="${cy}" r="4.2" fill="#22d3ee" stroke="#0b0f19" stroke-width="1.2"/>`;
+        }
+        rings += `
+          <g class="bohr-orbit-${sIdx + 1}">
+            <circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            ${dots}
+          </g>
+        `;
+      });
+      return `
+        <svg viewBox="0 0 200 200" style="width:186px;height:186px;">
+          ${rings}
+          <circle cx="100" cy="100" r="18" fill="#19243d" stroke="#22d3ee" stroke-width="2.5"/>
+          <text x="100" y="105" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">+${el.z}</text>
+        </svg>
+      `;
+    }
+
+    const ELEMENTS_20 = [
+      { z: 1,  sym: 'H',  name: 'Водород',   type: 'nonmetal', shells: [1],        pg: '1 / IA',   ox: 'H₂O',    fact: 'Единственный неметалл в IA группе. В гидридах металлов (NaH) проявляет с.о. −1.' },
+      { z: 2,  sym: 'He', name: 'Гелий',     type: 'noble',    shells: [2],        pg: '1 / VIIIA',ox: '—',      fact: 'Инертный газ. Внешний слой завершён (2 электрона).' },
+      { z: 3,  sym: 'Li', name: 'Литий',     type: 'metal',    shells: [2,1],      pg: '2 / IA',   ox: 'Li₂O',   fact: 'Щелочной металл, постоянная с.о. +1.' },
+      { z: 4,  sym: 'Be', name: 'Бериллий',  type: 'metal',    shells: [2,2],      pg: '2 / IIA',  ox: 'BeO',    fact: 'BeO и Be(OH)₂ — амфотерные соединения.' },
+      { z: 5,  sym: 'B',  name: 'Бор',       type: 'nonmetal', shells: [2,3],      pg: '2 / IIIA', ox: 'B₂O₃',   fact: 'Неметалл, 3 электрона на внешнем уровне.' },
+      { z: 6,  sym: 'C',  name: 'Углерод',   type: 'nonmetal', shells: [2,4],      pg: '2 / IVA',  ox: 'CO₂',    fact: 'CO — несолеобразующий, CO₂ — кислотный оксид.' },
+      { z: 7,  sym: 'N',  name: 'Азот',      type: 'nonmetal', shells: [2,5],      pg: '2 / VA',   ox: 'N₂O₅',   fact: 'В молекуле N₂ тройная ковалентная неполярная связь.' },
+      { z: 8,  sym: 'O',  name: 'Кислород',  type: 'nonmetal', shells: [2,6],      pg: '2 / VIA',  ox: '—',      fact: 'Почти всегда с.о. −2. Исключения: H₂O₂ (−1) и OF₂ (+2).' },
+      { z: 9,  sym: 'F',  name: 'Фтор',      type: 'nonmetal', shells: [2,7],      pg: '2 / VIIA', ox: '—',      fact: 'Самый электроотрицательный элемент! Всегда с.о. −1.' },
+      { z: 10, sym: 'Ne', name: 'Неон',      type: 'noble',    shells: [2,8],      pg: '2 / VIIIA',ox: '—',      fact: 'Благородный газ с 8 электронами на внешнем слое.' },
+      { z: 11, sym: 'Na', name: 'Натрий',    type: 'metal',    shells: [2,8,1],    pg: '3 / IA',   ox: 'Na₂O',   fact: 'Щелочной металл (+1). Все соли натрия растворимы.' },
+      { z: 12, sym: 'Mg', name: 'Магний',    type: 'metal',    shells: [2,8,2],    pg: '3 / IIA',  ox: 'MgO',    fact: 'Постоянная с.о. +2. MgO — основный оксид.' },
+      { z: 13, sym: 'Al', name: 'Алюминий',  type: 'metal',    shells: [2,8,3],    pg: '3 / IIIA', ox: 'Al₂O₃',  fact: 'Постоянная с.о. +3. Al₂O₃ и Al(OH)₃ — амфотерны.' },
+      { z: 14, sym: 'Si', name: 'Кремний',   type: 'nonmetal', shells: [2,8,4],    pg: '3 / IVA',  ox: 'SiO₂',   fact: 'SiO₂ с водой не реагирует. H₂SiO₃ — нерастворимая кислота.' },
+      { z: 15, sym: 'P',  name: 'Фосфор',    type: 'nonmetal', shells: [2,8,5],    pg: '3 / VA',   ox: 'P₂O₅',   fact: '3 слоя, 5 внешних электронов. Высшая с.о. +5.' },
+      { z: 16, sym: 'S',  name: 'Сера',      type: 'nonmetal', shells: [2,8,6],    pg: '3 / VIA',  ox: 'SO₃',    fact: 'Высшая с.о. +6 (H₂SO₄), низшая −2 (H₂S).' },
+      { z: 17, sym: 'Cl', name: 'Хлор',      type: 'nonmetal', shells: [2,8,7],    pg: '3 / VIIA', ox: 'Cl₂O₇',  fact: 'Галоген. Cl₂ — ядовитый жёлто-зелёный газ.' },
+      { z: 18, sym: 'Ar', name: 'Аргон',     type: 'noble',    shells: [2,8,8],    pg: '3 / VIIIA',ox: '—',      fact: 'Инертный газ 3-го периода.' },
+      { z: 19, sym: 'K',  name: 'Калий',     type: 'metal',    shells: [2,8,8,1],  pg: '4 / IA',   ox: 'K₂O',    fact: 'Все соли калия растворимы в воде.' },
+      { z: 20, sym: 'Ca', name: 'Кальций',   type: 'metal',    shells: [2,8,8,2],  pg: '4 / IIA',  ox: 'CaO',    fact: 'Щелочноземельный металл (+2).' }
+    ];
+
+    // =========================================================================
+    // 4. 6 BLOCKS × 3 DIFFICULTY LEVELS = 18 UNIQUE SETS (NO OBVIOUS HINTS!)
+    // =========================================================================
+    const LEVEL_META = {
+      1: { title: '★ Уровень 1 · База', desc: 'Микро-теория + базовые задания и работа со справочником', xp: 50, color: '#22d3ee' },
+      2: { title: '★★ Уровень 2 · Стандарт ОГЭ', desc: 'Задания формата экзамена без подсказок — используй 📘 таблицы', xp: 80, color: '#10b981' },
+      3: { title: '★★★ Уровень 3 · Хардкор', desc: 'Ловушки, исключения, разлагающиеся соли и №17/№23 ОГЭ', xp: 120, color: '#f59e0b' }
+    };
+
+    const BLOCKS = [
+      // ==================== BLOCK 1: ATOM & PERIODIC TABLE ====================
+      {
+        id: 'b1', num: 1, title: 'Атом и Периодическая таблица', sub: 'Заряд ядра, слои, закономерности', icon: '⚛️', color: '#22d3ee', refTab: 'pt',
+        levels: {
+          1: {
+            theory: [
+              { title: 'Как читать Таблицу Менделеева', visual: 'atom', elZ: 16, bullets: ['Заряд ядра (Z) равен порядковому номеру элемента.', 'Число энергетических уровней (слоёв) равно номеру периода.', 'Число внешних электронов (для А-групп) равно номеру группы.'] }
+            ],
+            exercises: [
+              { id: 'b1_1_1', type: 'slider', refTab: 'pt', prompt: 'Определи заряд ядра атома хлора (Cl):', min: 1, max: 20, start: 10, answer: 17, prefix: '+', explain: 'В Таблице Менделеева хлор (Cl) стоит под номером 17 → заряд ядра +17.' },
+              { id: 'b1_1_2', type: 'slider', refTab: 'pt', prompt: 'Сколько электронов на внешнем уровне у атома серы (S)?', min: 1, max: 8, start: 4, answer: 6, prefix: '', explain: 'Сера находится в VIА группе → на внешнем слое 6 электронов.' },
+              { id: 'b1_1_3', type: 'slider', refTab: 'pt', prompt: 'Сколько энергетических уровней (слоёв) у атома фосфора (P)?', min: 1, max: 7, start: 2, answer: 3, prefix: '', explain: 'Фосфор стоит в 3-м периоде → у него 3 электронных слоя.' },
+              { id: 'b1_1_4', type: 'match', refTab: 'pt', prompt: 'Соедини элемент с его зарядом ядра:', pairs: [{ l: 'Углерод (C)', r: '+6' }, { l: 'Кислород (O)', r: '+8' }, { l: 'Натрий (Na)', r: '+11' }, { l: 'Кальций (Ca)', r: '+20' }], explain: 'Порядковый номер элемента напрямую равен заряду ядра.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b1_2_1', type: 'choice', refTab: 'pt', prompt: 'Какому элементу соответствует распределение электронов 2, 8, 3?', options: [{ t: 'Алюминий (Al)' }, { t: 'Бор (B)' }, { t: 'Магний (Mg)' }, { t: 'Кремний (Si)' }], answer: 0, explain: 'Сумма электронов 2 + 8 + 3 = 13. Под №13 в таблице стоит алюминий.' },
+              { id: 'b1_2_2', type: 'choice', refTab: 'pt', prompt: 'У какого из перечисленных элементов наибольший радиус атома?', options: [{ t: 'Калий (K)' }, { t: 'Натрий (Na)' }, { t: 'Литий (Li)' }, { t: 'Кальций (Ca)' }], answer: 0, explain: 'Радиус растёт сверху вниз и справа налево → у калия (K) радиус наибольший.' },
+              { id: 'b1_2_3', type: 'choice', refTab: 'pt', prompt: 'В каком ряду элементы расположены в порядке УСИЛЕНИЯ неметаллических свойств?', options: [{ t: 'Si → P → S' }, { t: 'F → Cl → Br' }, { t: 'O → N → C' }, { t: 'Cl → S → P' }], answer: 0, explain: 'В 3-м периоде слева направо (Si → P → S) неметаллические свойства усиливаются.' },
+              { id: 'b1_2_4', type: 'slider', refTab: 'pt', prompt: 'Сколько электронов на внешнем уровне у атома кремния (Si)?', min: 1, max: 8, start: 2, answer: 4, prefix: '', explain: 'Кремний расположен в IVА группе → 4 внешних электрона.' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b1_3_1', type: 'slider', refTab: 'pt', prompt: 'Сколько НЕЙТРОНОВ содержится в ядре атома натрия (²³Na)?', min: 8, max: 18, start: 11, answer: 12, prefix: '', explain: 'Число нейтронов = Aᵣ − Z = 23 − 11 = 12.' },
+              { id: 'b1_3_2', type: 'choice', refTab: 'pt', prompt: 'У какого элемента на внешнем уровне 2 электрона, хотя он стоит в VIII группе?', options: [{ t: 'Гелий (He)' }, { t: 'Неон (Ne)' }, { t: 'Аргон (Ar)' }, { t: 'Железо (Fe)' }], answer: 0, explain: 'Ловушка ОГЭ! У гелия (He) всего 2 электрона, несмотря на VIIIА группу.' },
+              { id: 'b1_3_3', type: 'choice', refTab: 'pt', prompt: 'Сколько электронов содержит катион магния Mg²⁺?', options: [{ t: '10' }, { t: '12' }, { t: '14' }, { t: '2' }], answer: 0, explain: 'У нейтрального Mg 12 электронов. Заряд 2+ означает, что атом отдал 2 электрона: 12 − 2 = 10.' },
+              { id: 'b1_3_4', type: 'choice', refTab: 'pt', prompt: 'Выбери пару элементов, у которых ОДИНАКОВОЕ число внешних электронов:', options: [{ t: 'O и Se' }, { t: 'Na и Mg' }, { t: 'C и N' }, { t: 'P и S' }], answer: 0, explain: 'Кислород (O) и селен (Se) находятся в одной VIА группе → по 6 внешних электронов.' }
+            ]
+          }
+        }
+      },
+
+      // ==================== BLOCK 2: CLASSES OF SUBSTANCES ====================
+      {
+        id: 'b2', num: 2, title: 'Классы веществ', sub: 'Оксиды, кислоты, основания, соли', icon: '🧱', color: '#10b981', refTab: 'sol',
+        levels: {
+          1: {
+            theory: [
+              { title: '4 главных класса неорганики', bullets: ['Оксиды: элемент + кислород (CaO, SO₃). Несолеобразующие: CO, NO, N₂O, SiO.', 'Кислоты: H + кислотный остаток (HCl, H₂SO₄). Основания: металл + OH (NaOH).', 'Соли: металл (или NH₄⁺) + кислотный остаток (NaCl, CaCO₃).'] }
+            ],
+            exercises: [
+              { id: 'b2_1_1', type: 'match', prompt: 'Соедини формулу с классом вещества:', pairs: [{ l: 'SO₃', r: 'Кислотный оксид' }, { l: 'CaO', r: 'Основный оксид' }, { l: 'KOH', r: 'Щёлочь' }, { l: 'K₂SO₄', r: 'Соль' }], explain: 'SO₃ — оксид неметалла, CaO — оксид металла (+2), KOH — растворимое основание.' },
+              { id: 'b2_1_2', type: 'choice', prompt: 'Найди несолеобразующий оксид:', options: [{ t: 'NO' }, { t: 'NO₂' }, { t: 'SO₂' }, { t: 'CO₂' }], answer: 0, explain: 'К несолеобразующим относятся только CO, NO, N₂O и SiO.' },
+              { id: 'b2_1_3', type: 'tiles', prompt: 'Собери формулу серной кислоты:', target: ['H₂', 'SO₄'], bank: ['H₂', 'SO₄', 'SO₃', 'H', 'OH'], explain: 'Серная кислота имеет формулу H₂SO₄.' },
+              { id: 'b2_1_4', type: 'choice', refTab: 'sol', prompt: 'Какой из этих гидроксидов является щёлочью (растворим в воде)?', options: [{ t: 'Ba(OH)₂' }, { t: 'Cu(OH)₂' }, { t: 'Fe(OH)₃' }, { t: 'Al(OH)₃' }], answer: 0, explain: 'По таблице растворимости Ba(OH)₂ растворим («Р»), значит это щёлочь.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b2_2_1', type: 'match', prompt: 'Соедини тривиальное название и формулу:', pairs: [{ l: 'Негашёная известь', r: 'CaO' }, { l: 'Гашёная известь', r: 'Ca(OH)₂' }, { l: 'Питьевая сода', r: 'NaHCO₃' }, { l: 'Мел / мрамор', r: 'CaCO₃' }], explain: 'Эти 4 тривиальных названия чаще всего встречаются в КИМ ОГЭ.' },
+              { id: 'b2_2_2', type: 'choice', prompt: 'Какая из этих солей является КИСЛОЙ?', options: [{ t: 'KHSO₄' }, { t: 'K₂SO₄' }, { t: 'CuOHCl' }, { t: 'NaCl' }], answer: 0, explain: 'Кислые соли содержат катион водорода H⁺ в кислотном остатке (KHSO₄ — гидросульфат калия).' },
+              { id: 'b2_2_3', type: 'tiles', refTab: 'sol', prompt: 'Собери формулу нерастворимой кислоты:', target: ['H₂', 'SiO₃'], bank: ['H₂', 'SiO₃', 'SO₄', 'H', 'CO₃'], explain: 'Кремниевая кислота H₂SiO₃ — единственная нерастворимая кислота в таблице растворимости.' },
+              { id: 'b2_2_4', type: 'choice', prompt: 'К какому классу относится оксид железа(II) FeO?', options: [{ t: 'Основный оксид' }, { t: 'Амфотерный оксид' }, { t: 'Кислотный оксид' }, { t: 'Несолеобразующий' }], answer: 0, explain: 'FeO (с.о. +2) — основный оксид, а вот Fe₂O₃ (+3) — уже амфотерный.' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b2_3_1', type: 'choice', prompt: 'Ловушка ОГЭ! Какой кислотный оксид НЕ реагирует с водой?', options: [{ t: 'SiO₂' }, { t: 'SO₃' }, { t: 'P₂O₅' }, { t: 'N₂O₅' }], answer: 0, explain: 'Оксид кремния(IV) SiO₂ (песок) не растворяется и не реагирует с водой!' },
+              { id: 'b2_3_2', type: 'choice', prompt: 'Какой оксид проявляет АМФОТЕРНЫЕ свойства (реагирует и с HCl, и с NaOH)?', options: [{ t: 'ZnO' }, { t: 'MgO' }, { t: 'CaO' }, { t: 'SO₂' }], answer: 0, explain: 'Запомни амфотерные оксиды ОГЭ: BeO, ZnO, Al₂O₃, Cr₂O₃, Fe₂O₃.' },
+              { id: 'b2_3_3', type: 'choice', prompt: 'Какую соль называют «кальцинированной содой»?', options: [{ t: 'Na₂CO₃' }, { t: 'NaHCO₃' }, { t: 'CaCO₃' }, { t: 'NaOH' }], answer: 0, explain: 'Не путай с CaCO₃! Кальцинированная сода — это безводный карбонат натрия Na₂CO₃.' },
+              { id: 'b2_3_4', type: 'tiles', prompt: 'Собери формулу амфотерного гидроксида цинка:', target: ['Zn', '(OH)₂'], bank: ['Zn', '(OH)₂', 'OH', 'Zn₂', 'O'], explain: 'У цинка постоянная с.о. +2 → Zn(OH)₂.' }
+            ]
+          }
+        }
+      },
+
+      // ==================== BLOCK 3: OXIDATION STATES ====================
+      {
+        id: 'b3', num: 3, title: 'Степени окисления', sub: 'Расчёт с.о. и исключения ОГЭ', icon: '⚡', color: '#a855f7', refTab: 'pt',
+        levels: {
+          1: {
+            theory: [
+              { title: 'Главное правило: сумма с.о. = 0', bullets: ['Постоянные с.о.: F (−1), элементы IA (+1), IIA и Zn (+2), Al (+3).', 'Кислород почти всегда −2, водород с неметаллами +1.', 'В простых веществах (O₂, Fe, S₈) степень окисления всегда равна 0.'] }
+            ],
+            exercises: [
+              { id: 'b3_1_1', type: 'slider', refTab: 'pt', prompt: 'Определи степень окисления серы (S) в SO₃:', min: -2, max: 6, start: 2, answer: 6, prefix: '+', explain: 'S (x) + 3·O (−2) = 0 → x = +6.' },
+              { id: 'b3_1_2', type: 'slider', refTab: 'pt', prompt: 'Определи степень окисления углерода (C) в CO₂:', min: -4, max: 4, start: 0, answer: 4, prefix: '+', explain: 'C (x) + 2·O (−2) = 0 → x = +4.' },
+              { id: 'b3_1_3', type: 'slider', refTab: 'pt', prompt: 'Определи степень окисления азота (N) в аммиаке NH₃:', min: -4, max: 5, start: 0, answer: -3, prefix: '', explain: 'N (x) + 3·H (+1) = 0 → x = −3.' },
+              { id: 'b3_1_4', type: 'choice', prompt: 'Чему равна степень окисления хлора в простом веществе Cl₂?', options: [{ t: '0' }, { t: '−1' }, { t: '+1' }, { t: '+7' }], answer: 0, explain: 'В любом простом веществе степень окисления атомов равна 0.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b3_2_1', type: 'slider', refTab: 'pt', prompt: 'Определи степень окисления марганца (Mn) в KMnO₄:', min: -2, max: 7, start: 2, answer: 7, prefix: '+', explain: 'K (+1) + Mn (x) + 4·O (−2) = 0 → x = +7.' },
+              { id: 'b3_2_2', type: 'slider', refTab: 'pt', prompt: 'Определи степень окисления хрома (Cr) в K₂Cr₂O₇:', min: 0, max: 7, start: 3, answer: 6, prefix: '+', explain: '2·K (+1) + 2x + 7·O (−2) = 0 → 2x = 12 → x = +6.' },
+              { id: 'b3_2_3', type: 'slider', refTab: 'pt', prompt: 'Чему равна НИЗШАЯ степень окисления фосфора (P)?', min: -4, max: 5, start: 0, answer: -3, prefix: '', explain: 'Фосфор стоит в V группе → низшая с.о. = 5 − 8 = −3.' },
+              { id: 'b3_2_4', type: 'choice', refTab: 'pt', prompt: 'В каком соединении сера проявляет степень окисления +4?', options: [{ t: 'Na₂SO₃' }, { t: 'Na₂SO₄' }, { t: 'Na₂S' }, { t: 'H₂SO₄' }], answer: 0, explain: 'В сульфите натрия Na₂SO₃: 2(+1) + x + 3(−2) = 0 → x = +4.' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b3_3_1', type: 'slider', prompt: 'Ловушка ОГЭ! Степень окисления кислорода в пероксиде H₂O₂:', min: -2, max: 2, start: -2, answer: -1, prefix: '', explain: 'В пероксидах (H₂O₂, Na₂O₂) кислород имеет степень окисления −1.' },
+              { id: 'b3_3_2', type: 'slider', prompt: 'Степень окисления кислорода во фториде кислорода OF₂:', min: -2, max: 3, start: -2, answer: 2, prefix: '+', explain: 'Фтор электроотрицательнее кислорода и всегда −1 → x + 2(−1) = 0 → x = +2.' },
+              { id: 'b3_3_3', type: 'choice', prompt: 'Степень окисления серы в пирите (железном колчедане) FeS₂:', options: [{ t: '−1' }, { t: '−2' }, { t: '+2' }, { t: '+4' }], answer: 0, explain: 'Классическая ловушка! В пирите FeS₂ у железа +2, а у серы −1 (дисульфид).' },
+              { id: 'b3_3_4', type: 'choice', prompt: 'Какие степени окисления у двух атомов азота в нитрате аммония NH₄NO₃?', options: [{ t: '−3 и +5' }, { t: '+3 и +5' }, { t: '−3 и +3' }, { t: 'Оба по +1' }], answer: 0, explain: 'В катионе NH₄⁺ у азота −3, а в анионе NO₃⁻ у азота +5.' }
+            ]
+          }
+        }
+      },
+
+      // ==================== BLOCK 4: INDICATORS & MEDIUM ====================
+      {
+        id: 'b4', num: 4, title: 'Индикаторы и среда', sub: 'Лакмус, фенолфталеин, метилоранж', icon: '🎨', color: '#f43f5e', refTab: 'sol',
+        levels: {
+          1: {
+            theory: [
+              { title: 'Три главных индикатора ОГЭ', visual: 'indicators', bullets: ['Лакмус: красный (кислая) / фиолетовый (нейтр.) / синий (щелочная).', 'Фенолфталеин: бесцветный в кислой и нейтр., МАЛИНОВЫЙ только в щёлочи.', 'Метилоранж: красный (кислая) / оранжевый (нейтр.) / жёлтый (щелочная).'] }
+            ],
+            exercises: [
+              { id: 'b4_1_1', type: 'labdrop', prompt: 'В пробирке щёлочь NaOH. Капни индикатор, чтобы раствор стал малиновым!', flaskLabel: 'NaOH', initLiquid: 'rgba(148,163,184,0.18)', bottles: [
+                { id: 'phen', label: 'Фенолфталеин', sub: 'Индикатор', resLiquid: '#ec4899', correct: true },
+                { id: 'lit',  label: 'Лакмус', sub: 'Индикатор', resLiquid: '#3b82f6', correct: false },
+                { id: 'mo',   label: 'Метилоранж', sub: 'Индикатор', resLiquid: '#eab308', correct: false },
+                { id: 'h2o',  label: 'Вода H₂O', sub: 'Растворитель', resLiquid: 'rgba(148,163,184,0.18)', correct: false }
+              ], explain: 'Фенолфталеин становится ярко-малиновым в щелочной среде.' },
+              { id: 'b4_1_2', type: 'match', prompt: 'Соедини индикатор с его цветом в ЩЕЛОЧНОЙ среде:', pairs: [{ l: 'Лакмус', r: 'Синий', color: '#3b82f6' }, { l: 'Фенолфталеин', r: 'Малиновый', color: '#ec4899' }, { l: 'Метилоранж', r: 'Жёлтый', color: '#eab308' }], explain: 'Запомни цвета в щёлочи: лакмус — синий, фенолфталеин — малиновый, метилоранж — жёлтый.' },
+              { id: 'b4_1_3', type: 'choice', prompt: 'Какой цвет примет лакмус в растворе соляной кислоты HCl?', options: [{ t: 'Красный', color: '#ef4444' }, { t: 'Синий', color: '#3b82f6' }, { t: 'Фиолетовый', color: '#8b5cf6' }, { t: 'Бесцветный' }], answer: 0, explain: 'В кислой среде лакмус всегда становится красным.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b4_2_1', type: 'choice', prompt: 'Какой индикатор НЕ позволит отличить соляную кислоту (HCl) от чистой воды?', options: [{ t: 'Фенолфталеин' }, { t: 'Лакмус' }, { t: 'Метилоранж' }, { t: 'Универсальный' }], answer: 0, explain: 'Фенолфталеин бесцветен и в кислой, и в нейтральной среде.' },
+              { id: 'b4_2_2', type: 'labdrop', prompt: 'В пробирке кислота H₂SO₄. Капни метилоранж — какой цвет ты увидишь?', flaskLabel: 'H₂SO₄', initLiquid: 'rgba(148,163,184,0.18)', bottles: [
+                { id: 'mo',   label: 'Метилоранж', sub: 'Станет красным', resLiquid: '#ef4444', correct: true },
+                { id: 'phen', label: 'Фенолфталеин', sub: 'Бесцветный', resLiquid: 'rgba(148,163,184,0.18)', correct: false }
+              ], explain: 'В кислой среде метилоранж меняет цвет с оранжевого на красный.' },
+              { id: 'b4_2_3', type: 'choice', prompt: 'Какой цвет примет влажная лакмусовая бумажка в парах аммиака NH₃?', options: [{ t: 'Синий', color: '#3b82f6' }, { t: 'Красный', color: '#ef4444' }, { t: 'Жёлтый', color: '#eab308' }, { t: 'Не изменится' }], answer: 0, explain: 'Аммиак с водой даёт слабую щёлочь (NH₃·H₂O) → лакмус синеет!' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b4_3_1', type: 'choice', refTab: 'sol', prompt: 'Ловушка ОГЭ! Изменит ли фенолфталеин цвет при добавлении к осадку Cu(OH)₂?', options: [{ t: 'Нет, Cu(OH)₂ нерастворим' }, { t: 'Да, станет малиновым' }, { t: 'Да, станет голубым' }, { t: 'Станет красным' }], answer: 0, explain: 'Индикаторы реагируют только на РАСТВОРИМЫЕ основания (щёлочи). Cu(OH)₂ — осадок («Н»).' },
+              { id: 'b4_3_2', type: 'choice', prompt: 'Каким одним индикатором можно различить сразу 3 пробирки: HCl, H₂O и NaOH?', options: [{ t: 'Лакмус (или метилоранж)' }, { t: 'Фенолфталеин' }, { t: 'Вода' }, { t: 'Никаким' }], answer: 0, explain: 'Лакмус даст 3 разных цвета: красный (HCl), фиолетовый (H₂O) и синий (NaOH).' },
+              { id: 'b4_3_3', type: 'choice', prompt: 'Какое значение pH соответствует щелочной среде раствора KOH?', options: [{ t: 'pH > 7' }, { t: 'pH < 7' }, { t: 'pH = 7' }, { t: 'pH = 0' }], answer: 0, explain: 'Шкала pH: < 7 кислая, = 7 нейтральная, > 7 щелочная.' }
+            ]
+          }
+        }
+      },
+
+      // ==================== BLOCK 5: PRECIPITATES, GASES & SOLUBILITY ====================
+      {
+        id: 'b5', num: 5, title: 'Осадки, газы и растворимость', sub: 'Цвета осадков, запахи и таблица', icon: '🧪', color: '#f59e0b', refTab: 'sol',
+        levels: {
+          1: {
+            theory: [
+              { title: 'Главные цвета осадков и таблица', visual: 'precip_preview', bullets: ['В таблице растворимости «Н» — осадок, «М» — малорастворимо, «–» — разлагается водой.', 'Цвета: AgCl и BaSO₄ — белые, Cu(OH)₂ — голубой, Fe(OH)₃ — бурый, AgI — жёлтый.', 'Газы: H₂S (тухлые яйца), NH₃ (резкий запах), NO₂ (бурый газ).'] }
+            ],
+            exercises: [
+              { id: 'b5_1_1', type: 'match', prompt: 'Соедини осадок с его цветом:', pairs: [{ l: 'Cu(OH)₂', r: 'Голубой', color: '#38bdf8' }, { l: 'Fe(OH)₃', r: 'Бурый', color: '#9a3412' }, { l: 'AgCl', r: 'Белый творож.', color: '#f8fafc' }, { l: 'AgI', r: 'Жёлтый', color: '#facc15' }], explain: 'Эти 4 осадка — обязательная база ОГЭ.' },
+              { id: 'b5_1_2', type: 'choice', refTab: 'sol', prompt: 'Выбери вещество, которое выпадает в осадок (проверь по таблице растворимости):', options: [{ t: 'BaSO₄' }, { t: 'BaCl₂' }, { t: 'Na₂SO₄' }, { t: 'MgSO₄' }], answer: 0, explain: 'На пересечении Ba²⁺ и SO₄²⁻ в таблице стоит «Н» — белый осадок.' },
+              { id: 'b5_1_3', type: 'choice', prompt: 'Какой газ имеет запах тухлых яиц?', options: [{ t: 'H₂S' }, { t: 'NH₃' }, { t: 'CO₂' }, { t: 'SO₂' }], answer: 0, explain: 'Сероводород H₂S обладает характерным запахом тухлых яиц.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b5_2_1', type: 'match', refTab: 'sol', prompt: 'Определи растворимость веществ по таблице:', pairs: [{ l: 'Ca(OH)₂', r: 'Малораств. (М)' }, { l: 'AgBr', r: 'Нерастворимо (Н)' }, { l: 'K₂CO₃', r: 'Растворимо (Р)' }, { l: 'Al₂S₃', r: 'Разлаг. водой (–)' }], explain: 'Внимательно сверяй пересечения ионов в 📘 Таблице растворимости.' },
+              { id: 'b5_2_2', type: 'choice', prompt: 'Какой газ имеет бурый цвет («лисий хвост»)?', options: [{ t: 'NO₂', color: '#b45309' }, { t: 'Cl₂', color: '#a3e635' }, { t: 'NH₃' }, { t: 'CO₂' }], answer: 0, explain: 'Диоксид азота NO₂ — ядовитый бурый газ.' },
+              { id: 'b5_2_3', type: 'choice', prompt: 'Какой цвет имеет осадок Fe(OH)₂ сразу после выпадения?', options: [{ t: 'Серо-зелёный', color: '#6b8e78' }, { t: 'Бурый', color: '#9a3412' }, { t: 'Голубой', color: '#38bdf8' }, { t: 'Чёрный', color: '#18181b' }], answer: 0, explain: 'Fe(OH)₂ — серо-зелёный осадок, который на воздухе быстро буреет до Fe(OH)₃.' },
+              { id: 'b5_2_4', type: 'tiles', refTab: 'sol', prompt: 'Собери формулу белого осадка, нерастворимого в кислотах (на SO₄²⁻):', target: ['Ba', 'SO₄'], bank: ['Ba', 'SO₄', 'Ca', 'CO₃', 'Cl'], explain: 'BaSO₄ — белый кристаллический осадок, не растворяется даже в сильных кислотах.' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b5_3_1', type: 'choice', refTab: 'sol', prompt: 'Ловушка ОГЭ! Какая соль НЕ существует в водном растворе (в таблице «–»)?', options: [{ t: 'Fe₂(CO₃)₃' }, { t: 'FeCO₃' }, { t: 'CaCO₃' }, { t: 'K₂CO₃' }], answer: 0, explain: 'На пересечении Fe³⁺ и CO₃²⁻ стоит «–» (полный гидролиз водой).' },
+              { id: 'b5_3_2', type: 'choice', prompt: 'Большинство сульфидов тяжёлых металлов (CuS, PbS) чёрные. А какого цвета ZnS?', options: [{ t: 'Белый', color: '#f8fafc' }, { t: 'Чёрный', color: '#18181b' }, { t: 'Жёлтый', color: '#facc15' }, { t: 'Розовый', color: '#f9a8d4' }], answer: 0, explain: 'Исключение! Сульфид цинка ZnS — белый осадок.' },
+              { id: 'b5_3_3', type: 'choice', prompt: 'Чем жёлтый осадок Ag₃PO₄ отличается от жёлтого осадка AgI?', options: [{ t: 'Ag₃PO₄ растворяется в HNO₃, а AgI — нет' }, { t: 'AgI растворяется в воде' }, { t: 'Ag₃PO₄ выделяет газ' }, { t: 'Ничем не отличаются' }], answer: 0, explain: 'Галогениды серебра (AgCl, AgBr, AgI) нерастворимы в HNO₃, а фосфат Ag₃PO₄ растворяется!' }
+            ]
+          }
+        }
+      },
+
+      // ==================== BLOCK 6: QUALITATIVE REACTIONS & SERIES ====================
+      {
+        id: 'b6', num: 6, title: 'Качественные реакции и Ряд металлов', sub: 'Практикум №17, №23 и активность', icon: '🔬', color: '#22d3ee', refTab: 'series',
+        levels: {
+          1: {
+            theory: [
+              { title: 'Ряд напряжений и качественные реакции', bullets: ['Металлы ЛЕВЕЕ (H) вытесняют водород H₂ из разб. кислот (HCl, H₂SO₄).', 'На CO₃²⁻ действует кислота → газ CO₂↑; на Fe³⁺ действует щёлочь → бурый Fe(OH)₃↓.'] }
+            ],
+            exercises: [
+              { id: 'b6_1_1', type: 'choice', refTab: 'series', prompt: 'Какой из этих металлов вытесняет водород H₂ из разбавленной HCl?', options: [{ t: 'Цинк (Zn)' }, { t: 'Медь (Cu)' }, { t: 'Серебро (Ag)' }, { t: 'Ртуть (Hg)' }], answer: 0, explain: 'В ряду напряжений только Zn стоит левее (H).' },
+              { id: 'b6_1_2', type: 'labdrop', refTab: 'sol', prompt: 'В колбе FeCl₃. Подбери реактив, чтобы выпал бурый осадок!', flaskLabel: 'FeCl₃', initLiquid: 'rgba(245,158,11,0.22)', bottles: [
+                { id: 'naoh', label: 'NaOH', sub: 'Щёлочь', resLiquid: 'rgba(245,158,11,0.18)', resPrecip: '#9a3412', correct: true },
+                { id: 'hcl',  label: 'HCl', sub: 'Кислота', resLiquid: 'rgba(245,158,11,0.22)', correct: false },
+                { id: 'nacl', label: 'NaCl', sub: 'Соль', resLiquid: 'rgba(245,158,11,0.22)', correct: false },
+                { id: 'bacl2',label: 'BaCl₂', sub: 'Соль', resLiquid: 'rgba(245,158,11,0.22)', correct: false }
+              ], explain: 'FeCl₃ + 3NaOH → Fe(OH)₃↓ (бурый осадок) + 3NaCl.' },
+              { id: 'b6_1_3', type: 'labdrop', refTab: 'sol', prompt: 'В колбе раствор соды Na₂CO₃. Выдели углекислый газ CO₂!', flaskLabel: 'Na₂CO₃', initLiquid: 'rgba(148,163,184,0.18)', bottles: [
+                { id: 'hcl',  label: 'HCl', sub: 'Кислота', resLiquid: 'rgba(34,211,238,0.2)', resBubbles: true, correct: true },
+                { id: 'naoh', label: 'NaOH', sub: 'Щёлочь', resLiquid: 'rgba(148,163,184,0.18)', correct: false },
+                { id: 'kcl',  label: 'KCl', sub: 'Соль', resLiquid: 'rgba(148,163,184,0.18)', correct: false }
+              ], explain: 'Карбонаты с сильными кислотами бурно выделяют газ CO₂.' }
+            ]
+          },
+          2: {
+            exercises: [
+              { id: 'b6_2_1', type: 'choice', refTab: 'series', prompt: 'Вытеснит ли железо (Fe) медь из раствора сульфата меди(II) CuSO₄?', options: [{ t: 'Да, Fe стоит левее Cu' }, { t: 'Нет, Cu активнее Fe' }, { t: 'Нет, реакция не идёт' }, { t: 'Выделится газ H₂' }], answer: 0, explain: 'Железо активнее меди (левее в ряду) → Fe + CuSO₄ → FeSO₄ + Cu.' },
+              { id: 'b6_2_2', type: 'match', refTab: 'sol', prompt: 'Подбери качественный реактив на ион:', pairs: [{ l: 'SO₄²⁻', r: 'BaCl₂ (белый ↓)' }, { l: 'Cl⁻', r: 'AgNO₃ (белый ↓)' }, { l: 'NH₄⁺', r: 'NaOH + t° (газ NH₃)' }, { l: 'CO₃²⁻', r: 'HCl (газ CO₂)' }], explain: 'Золотая четвёрка качественных реакций ОГЭ.' },
+              { id: 'b6_2_3', type: 'labdrop', refTab: 'sol', prompt: 'В колбе CuSO₄. Получи голубой осадок Cu(OH)₂!', flaskLabel: 'CuSO₄', initLiquid: 'rgba(56,189,248,0.22)', bottles: [
+                { id: 'naoh', label: 'NaOH', sub: 'Щёлочь', resLiquid: 'rgba(56,189,248,0.15)', resPrecip: '#38bdf8', correct: true },
+                { id: 'hcl',  label: 'HCl', sub: 'Кислота', resLiquid: 'rgba(56,189,248,0.22)', correct: false },
+                { id: 'kcl',  label: 'KCl', sub: 'Соль', resLiquid: 'rgba(56,189,248,0.22)', correct: false }
+              ], explain: 'Cu²⁺ + 2OH⁻ → Cu(OH)₂↓ (голубой студенистый осадок).' }
+            ]
+          },
+          3: {
+            exercises: [
+              { id: 'b6_3_1', type: 'choice', refTab: 'sol', prompt: 'Задание №17 ОГЭ: Каким ОДНИМ реактивом можно различить растворы NaCl и NaI?', options: [{ t: 'AgNO₃ (белый vs жёлтый осадок)' }, { t: 'BaCl₂' }, { t: 'NaOH' }, { t: 'HCl' }], answer: 0, explain: 'С AgNO₃ хлорид даст белый AgCl↓, а иодид — ярко-жёлтый AgI↓.' },
+              { id: 'b6_3_2', type: 'choice', refTab: 'sol', prompt: 'Задание №17 ОГЭ: Чем можно различить два белых порошка — BaSO₄ и CaCO₃?', options: [{ t: 'Добавить HCl (CaCO₃ растворится с газом)' }, { t: 'Добавить воду' }, { t: 'Добавить NaOH' }, { t: 'Добавить NaCl' }], answer: 0, explain: 'BaSO₄ не реагирует с HCl, а CaCO₃ бурно растворяется с выделением CO₂.' },
+              { id: 'b6_3_3', type: 'choice', refTab: 'sol', prompt: 'Задание №17 ОГЭ: Чем можно различить растворы FeCl₂ и FeCl₃?', options: [{ t: 'NaOH (серо-зелёный vs бурый осадок)' }, { t: 'AgNO₃' }, { t: 'HCl' }, { t: 'BaCl₂' }], answer: 0, explain: 'С щёлочью Fe²⁺ даст серо-зелёный Fe(OH)₂, а Fe³⁺ — бурый Fe(OH)₃.' },
+              { id: 'b6_3_4', type: 'choice', refTab: 'series', prompt: 'Ловушка ОГЭ! Вытеснит ли натрий (Na) медь из водного раствора CuSO₄?', options: [{ t: 'Нет, Na сначала прореагирует с водой' }, { t: 'Да, Na активнее Cu' }, { t: 'Реакция вообще не пойдёт' }, { t: 'Выделится SO₂' }], answer: 0, explain: 'Щелочные металлы (Li, Na, K) в водных растворах солей сначала реагируют с водой с образованием щёлочи и H₂!' }
+            ]
+          }
+        }
+      }
+    ];
+
+    const ALL_EXERCISES = {};
+    BLOCKS.forEach(b => {
+      [1, 2, 3].forEach(lvl => {
+        b.levels[lvl].exercises.forEach(ex => {
+          ALL_EXERCISES[ex.id] = { ...ex, refTab: ex.refTab || b.refTab };
+        });
+      });
+    });
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const SAVE_KEY = 'himlab_oge2027_v3_stars';
+    const RANKS = [
+      { name: 'Стажёр',    min: 0 },
+      { name: 'Лаборант',  min: 150 },
+      { name: 'Аналитик',  min: 350 },
+      { name: 'Синтетик',  min: 650 },
+      { name: 'Магистр',   min: 1000 },
+      { name: 'Менделеев', min: 1500 }
+    ];
+
+    function defaultState() {
+      return {
+        xp: 0,
+        streak: 0,
+        lastActiveDate: null,
+        completedLevels: {}, // { b1: [1, 2], b2: [1] }
+        errorQueue: [],
+        muted: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, completedLevels: p.completedLevels || {} };
+      } catch (e) { return defaultState(); }
+    }
+
+    let state = loadState();
+    AudioFX.muted = !!state.muted;
+    function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function updateStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastActiveDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streak = (state.lastActiveDate === yesterday) ? state.streak + 1 : 1;
+      state.lastActiveDate = today;
+      saveState();
+    }
+
+    function getBlockDoneLevels(blockId) {
+      return Array.isArray(state.completedLevels[blockId]) ? state.completedLevels[blockId] : [];
+    }
+
+    function isBlockUnlocked(blockIdx) {
+      if (blockIdx === 0) return true;
+      const prevBlock = BLOCKS[blockIdx - 1];
+      return getBlockDoneLevels(prevBlock.id).includes(1);
+    }
+
+    function isLevelUnlocked(blockIdx, lvl) {
+      if (!isBlockUnlocked(blockIdx)) return false;
+      if (lvl === 1) return true;
+      const done = getBlockDoneLevels(BLOCKS[blockIdx].id);
+      return done.includes(lvl - 1);
+    }
+
+    function getTotalStars() {
+      return BLOCKS.reduce((acc, b) => acc + getBlockDoneLevels(b.id).length, 0);
+    }
+
+    function getRankInfo(xp) {
+      let cur = RANKS[0], next = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) { cur = RANKS[i]; next = RANKS[i + 1] || null; }
+      }
+      const pct = next ? Math.min(100, Math.round(((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+      return { cur, next, pct };
+    }
+
+    function syncBodyScrollLock() {
+      const anyOpen =
+        !document.getElementById('diffModal').classList.contains('hidden') ||
+        !document.getElementById('lessonOverlay').classList.contains('hidden') ||
+        !document.getElementById('ogeModal').classList.contains('hidden') ||
+        !document.getElementById('resetModal').classList.contains('hidden');
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
+    // =========================================================================
+    // 6. OFFICIAL OGE MATERIALS MODAL LOGIC
+    // =========================================================================
+    let ogeActiveTab = 'pt';
+    let ptLarge = false;
+    let ptSelectedZ = null;
+    let solFilter = 'all';
+    let solSelected = null;
+    let seriesPicked = [];
+
+    window.openOgeMaterials = function(tab = 'pt') {
+      AudioFX.pop();
+      ogeActiveTab = tab;
+      document.getElementById('ogeModal').classList.remove('hidden');
+      syncBodyScrollLock();
+      switchOgeTab(tab);
+    };
+
+    function switchOgeTab(tab) {
+      ogeActiveTab = tab;
+      document.querySelectorAll('#ogeTabs .oge-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ogetab === tab));
+      ['pt', 'sol', 'series'].forEach(p => document.getElementById(`oge-panel-${p}`).classList.toggle('hidden', p !== tab));
+      if (tab === 'pt') renderPeriodicTable();
+      if (tab === 'sol') renderSolubilityTable();
+      if (tab === 'series') renderReactivitySeries();
+    }
+
+    function renderPeriodicTable() {
+      const q = (document.getElementById('ptSearchInput').value || '').trim().toLowerCase();
+      let html = `<table class="pt-table ${ptLarge ? 'pt-large' : ''}"><thead><tr><th class="pt-corner">Пер.</th>`;
+      GROUPS_ROMAN.forEach(g => { html += `<th>${g}</th>`; });
+      html += `</tr></thead><tbody>`;
+
+      PT_ROWS.forEach(r => {
+        html += `<tr><th class="pt-per mono">${r.period}<div style="font-size:8px;color:var(--dim);">р.${r.row}</div></th>`;
+        r.cells.forEach(cell => {
+          if (!cell) { html += `<td class="pt-cell empty"></td>`; return; }
+          const [z, sym, name, ar, sub, gIdx] = cell;
+          const isSel = ptSelectedZ === z;
+          const isHit = q && (sym.toLowerCase() === q || name.toLowerCase().includes(q) || String(z) === q);
+          html += `
+            <td class="pt-cell sub-${sub === 'A' ? 'A' : 'B'} ${isSel ? 'selected' : ''} ${isHit ? 'search-hit' : ''}"
+                onclick="selectPtElement(${z}, '${sym}', '${name}', '${r.period}', '${GROUPS_ROMAN[gIdx]}${sub}', '${ar}')">
+              <div class="pt-top"><span class="pt-z mono">${z}</span><span class="pt-sub-badge">${sub}</span></div>
+              <div class="pt-sym">${sym}</div>
+              <div class="pt-name">${name}</div>
+              <div class="pt-ar mono">${ar}</div>
+            </td>
+          `;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('ptScroller').innerHTML = html;
+
+      if (q) {
+        const hitEl = document.querySelector('#ptScroller .search-hit');
+        if (hitEl) hitEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      }
+    }
+
+    window.selectPtElement = function(z, sym, name, per, grp, ar) {
+      AudioFX.pop();
+      ptSelectedZ = z;
+      document.getElementById('ptInfoBanner').innerHTML =
+        `<span class="mono" style="color:var(--cyan);">№${z}</span> · <strong>${sym}</strong> — ${name} · Период <strong>${per}</strong> · Группа <strong>${grp}</strong> · A<sub>r</sub> = <span class="mono">${ar}</span>`;
+      renderPeriodicTable();
+    };
+
+    function renderSolubilityTable() {
+      let html = `<table class="sol-table"><thead><tr><th class="sol-corner">Ионы</th>`;
+      SOL_CATIONS.forEach((cat, cIdx) => {
+        const cross = solSelected && solSelected.c === cIdx ? 'style="background:rgba(34,211,238,0.22);color:#fff;"' : '';
+        html += `<th ${cross}>${cat.sym}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      SOL_ANIONS.forEach((an, rIdx) => {
+        const rowCross = solSelected && solSelected.r === rIdx ? 'style="background:rgba(34,211,238,0.22);color:#fff;"' : '';
+        html += `<tr><th class="sol-anion" ${rowCross}>${an.sym}</th>`;
+        for (let cIdx = 0; cIdx < SOL_CATIONS.length; cIdx++) {
+          const val = an.vals[cIdx];
+          const clsMap = { 'Р': 'sol-R', 'М': 'sol-M', 'Н': 'sol-N', '–': 'sol-D' };
+          const dim = (solFilter !== 'all' && val !== solFilter) ? 'sol-dim' : '';
+          const isCross = solSelected && (solSelected.r === rIdx || solSelected.c === cIdx) ? 'sol-cross' : '';
+          const isAct = solSelected && solSelected.r === rIdx && solSelected.c === cIdx ? 'sol-active' : '';
+          html += `<td class="sol-cell ${clsMap[val]} ${dim} ${isCross} ${isAct}" onclick="selectSolCell(${rIdx}, ${cIdx})">${val}</td>`;
+        }
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('solScroller').innerHTML = html;
+    }
+
+    window.selectSolCell = function(rIdx, cIdx) {
+      AudioFX.pop();
+      solSelected = { r: rIdx, c: cIdx };
+      const cat = SOL_CATIONS[cIdx], an = SOL_ANIONS[rIdx], val = an.vals[cIdx];
+      document.getElementById('solInfoBanner').innerHTML =
+        `${cat.sym} + ${an.sym} → <strong style="color:var(--cyan);">${makeSaltFormula(cat, an)}</strong> (<strong>${val}</strong> — ${SOL_DESC[val]})`;
+      renderSolubilityTable();
+    };
+
+    function renderReactivitySeries() {
+      const hIdx = SERIES_METALS.findIndex(m => m.isH);
+      document.getElementById('seriesGrid').innerHTML = SERIES_METALS.map((m, idx) => {
+        let cls = 'metal-tile ' + (m.isH ? 'is-h ' : (idx < hIdx ? 'before-h ' : 'after-h '));
+        if (seriesPicked[0] === idx) cls += 'cmp-1';
+        if (seriesPicked[1] === idx) cls += 'cmp-2';
+        return `<button class="${cls}" onclick="pickSeriesMetal(${idx})"><span class="metal-idx mono">${idx + 1}</span><div class="metal-sym">${m.sym}</div><div class="metal-ru">${m.ru}</div></button>`;
+      }).join('');
+    }
+
+    window.pickSeriesMetal = function(idx) {
+      AudioFX.pop();
+      if (seriesPicked.includes(idx)) seriesPicked = seriesPicked.filter(i => i !== idx);
+      else if (seriesPicked.length < 2) seriesPicked.push(idx);
+      else seriesPicked = [idx];
+
+      const banner = document.getElementById('seriesInfoBanner');
+      if (seriesPicked.length === 0) {
+        banner.textContent = 'Нажми на два металла (или металл и H), чтобы сравнить их активность в ряду напряжений.';
+      } else if (seriesPicked.length === 1) {
+        const m = SERIES_METALS[seriesPicked[0]];
+        const hIdx = SERIES_METALS.findIndex(x => x.isH);
+        const pos = m.isH ? 'Граница активности (водород)' : (seriesPicked[0] < hIdx ? 'Стоит ЛЕВЕЕ (H) — вытесняет H₂ из разб. кислот' : 'Стоит ПРАВЕЕ (H) — не вытесняет H₂ из кислот');
+        banner.innerHTML = `<strong style="color:var(--cyan);">${m.sym} (${m.ru})</strong>: ${pos}. Выбери второй элемент для сравнения.`;
+      } else {
+        const i1 = Math.min(seriesPicked[0], seriesPicked[1]), i2 = Math.max(seriesPicked[0], seriesPicked[1]);
+        const left = SERIES_METALS[i1], right = SERIES_METALS[i2];
+        banner.innerHTML = `<strong style="color:var(--emerald);">${left.sym}</strong> стоит <strong>ЛЕВЕЕ</strong>, чем <strong style="color:var(--violet);">${right.sym}</strong> → ${left.sym} активнее!`;
+      }
+      renderReactivitySeries();
+    };
+
+    // =========================================================================
+    // 7. RENDER HEADER, 6 BLOCKS PATH & DIFFICULTY MODAL
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById('hdrStreak').textContent = state.streak;
+      document.getElementById('hdrXp').textContent = state.xp;
+      document.getElementById('soundBtn').textContent = AudioFX.muted ? '🔇' : '🔊';
+    }
+
+    function renderPath() {
+      const errTag = document.getElementById('endlessErrorsTag');
+      errTag.textContent = state.errorQueue.length > 0 ? `Ошибок в очереди: ${state.errorQueue.length}` : 'Все темы чисты ✓';
+
+      document.getElementById('blocksContainer').innerHTML = BLOCKS.map((b, idx) => {
+        const unlocked = isBlockUnlocked(idx);
+        const done = getBlockDoneLevels(b.id);
+        const starsCount = done.length;
+        const isGold = starsCount === 3;
+        const pct = Math.round((starsCount / 3) * 100);
+
+        const starsHtml = [1, 2, 3].map(n =>
+          `<span class="${done.includes(n) ? 'star-on' : 'star-off'}">★</span>`
+        ).join('');
+
+        return `
+          <button class="block-card ${!unlocked ? 'locked' : ''} ${isGold ? 'gold' : ''}"
+                  ${unlocked ? `onclick="openDifficultyModal(${idx})"` : 'disabled'}>
+            <div class="block-top">
+              <div class="flex items-center gap-3" style="min-width:0;">
+                <div class="block-icon-box" style="background:${b.color}20;border-color:${b.color}55;">
+                  ${unlocked ? b.icon : '🔒'}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:11px;font-weight:800;color:${b.color};text-transform:uppercase;letter-spacing:0.05em;">Блок ${b.num}</div>
+                  <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.2;margin-top:2px;">${b.title}</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${b.sub}</div>
+                </div>
+              </div>
+              <div class="block-stars">${starsHtml}</div>
+            </div>
+
+            <div class="prog-track mb-2" style="height:7px;">
+              <div class="prog-fill" style="width:${pct}%;background:${isGold ? 'linear-gradient(90deg,#f59e0b,#fde047)' : b.color};"></div>
+            </div>
+
+            <div class="block-meta-row">
+              <span>${unlocked ? `${starsCount} / 3 уровней` : `Пройди Уровень 1 Блока ${b.num - 1}`}</span>
+              <span style="color:${isGold ? '#fbbf24' : (unlocked ? 'var(--cyan)' : 'var(--dim)')};">
+                ${isGold ? '👑 Золото · Повторить' : (unlocked ? 'Выбрать уровень →' : 'Заблокировано')}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.openDifficultyModal = function(blockIdx) {
+      AudioFX.pop();
+      const b = BLOCKS[blockIdx];
+      const done = getBlockDoneLevels(b.id);
+      document.getElementById('diffBlockTitle').textContent = `Блок ${b.num} · ${b.title}`;
+      document.getElementById('diffBlockSub').textContent = `Пройдено уровней: ${done.length} из 3`;
+
+      document.getElementById('diffLevelsList').innerHTML = [1, 2, 3].map(lvl => {
+        const meta = LEVEL_META[lvl];
+        const isDone = done.includes(lvl);
+        const unlocked = isLevelUnlocked(blockIdx, lvl);
+        const cls = isDone ? 'done' : (unlocked ? 'ready' : 'locked');
+        const badgeHtml = isDone
+          ? `<span class="lvl-badge" style="background:rgba(16,185,129,0.2);color:#34d399;">Пройден ✓</span>`
+          : (unlocked
+            ? `<span class="lvl-badge" style="background:rgba(34,211,238,0.18);color:var(--cyan);">Доступен</span>`
+            : `<span class="lvl-badge" style="background:rgba(100,116,139,0.2);color:var(--muted);">🔒 Нужен Ур. ${lvl - 1}</span>`);
+
+        const btnCls = lvl === 3 ? 'btn-amber' : (lvl === 2 ? 'btn-emerald' : 'btn-cyan');
+
+        return `
+          <div class="level-option ${cls}">
+            <div class="flex items-center justify-between gap-2">
+              <div style="font-size:14px;font-weight:900;color:${meta.color};">${meta.title}</div>
+              ${badgeHtml}
+            </div>
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.4;">${meta.desc}</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono" style="font-size:12px;font-weight:800;color:var(--amber);">+${meta.xp} XP</span>
+              <button class="btn-3d ${unlocked ? btnCls : 'btn-ghost'}" style="padding:9px 16px;font-size:12.5px;"
+                      ${unlocked ? `onclick="startBlockLevel('${b.id}', ${lvl})"` : 'disabled'}>
+                ${isDone ? 'Перепройти ↻' : (unlocked ? 'Начать ▶' : 'Закрыто')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('diffModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    };
+
+    function closeDifficultyModal() {
+      document.getElementById('diffModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function renderProfile() {
+      const r = getRankInfo(state.xp);
+      document.getElementById('profRank').textContent = r.cur.name;
+      document.getElementById('profRankBar').style.width = `${r.pct}%`;
+      document.getElementById('profNextRank').textContent = r.next
+        ? `До ранга «${r.next.name}»: ${r.next.min - state.xp} XP`
+        : 'Максимальный ранг достигнут! 👑';
+
+      document.getElementById('profStars').textContent = `${getTotalStars()}/18`;
+      document.getElementById('profXp').textContent = state.xp;
+      document.getElementById('profStreak').textContent = `${state.streak} дн.`;
+
+      const errCnt = state.errorQueue.length;
+      document.getElementById('profErrCount').textContent = errCnt;
+      const errBtn = document.getElementById('startErrorReviewBtn');
+      errBtn.disabled = errCnt === 0;
+      errBtn.textContent = errCnt > 0 ? `Разобрать ошибки (${errCnt})` : 'Ошибок нет — отлично! ✓';
+
+      document.getElementById('profMasteryList').innerHTML = BLOCKS.map(b => {
+        const done = getBlockDoneLevels(b.id).length;
+        const pct = Math.round((done / 3) * 100);
+        return `
+          <div>
+            <div class="flex justify-between" style="font-size:12px;font-weight:700;margin-bottom:4px;">
+              <span>${b.num}. ${b.title}</span>
+              <span class="mono" style="color:${done === 3 ? '#fbbf24' : b.color}">${'★'.repeat(done)}${'☆'.repeat(3 - done)}</span>
+            </div>
+            <div class="prog-track" style="height:8px;">
+              <div class="prog-fill" style="width:${pct}%;background:${done === 3 ? '#fbbf24' : b.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. LESSON ENGINE (FIXED HEADER + SCROLLABLE BODY + FIXED FOOTER)
+    // =========================================================================
+    let session = null;
+
+    window.startBlockLevel = function(blockId, lvl) {
+      AudioFX.pop();
+      closeDifficultyModal();
+      const b = BLOCKS.find(x => x.id === blockId);
+      if (!b) return;
+      const data = b.levels[lvl];
+      const steps = [];
+      (data.theory || []).forEach(t => steps.push({ kind: 'theory', data: t }));
+      data.exercises.forEach(ex => steps.push({ kind: 'ex', data: { ...ex, refTab: ex.refTab || b.refTab } }));
+
+      session = {
+        mode: 'level',
+        blockId: b.id,
+        level: lvl,
+        bonusXp: LEVEL_META[lvl].xp,
+        refTab: b.refTab,
+        steps,
+        idx: 0,
+        totalInitialEx: data.exercises.length,
+        correctFirstTry: 0,
+        earnedXp: 0,
+        retriedIds: new Set()
+      };
+      document.getElementById('lessonOverlay').classList.remove('hidden');
+      syncBodyScrollLock();
+      renderLessonStep();
+    };
+
+    function startEndlessShift() {
+      AudioFX.pop();
+      const pool = [];
+      state.errorQueue.forEach(id => { if (ALL_EXERCISES[id]) pool.push(ALL_EXERCISES[id]); });
+      BLOCKS.forEach((b, bIdx) => {
+        [1, 2, 3].forEach(lvl => {
+          if (isLevelUnlocked(bIdx, lvl)) {
+            b.levels[lvl].exercises.forEach(ex => {
+              if (!pool.some(p => p.id === ex.id)) pool.push({ ...ex, refTab: ex.refTab || b.refTab });
+            });
+          }
+        });
+      });
+      const picked = pool.sort(() => Math.random() - 0.5).slice(0, 6);
+      if (picked.length === 0) return;
+
+      session = {
+        mode: 'endless', blockId: null, level: null, bonusXp: 40, refTab: picked[0].refTab || 'pt',
+        steps: picked.map(ex => ({ kind: 'ex', data: ex })),
+        idx: 0, totalInitialEx: picked.length, correctFirstTry: 0, earnedXp: 0, retriedIds: new Set()
+      };
+      document.getElementById('lessonOverlay').classList.remove('hidden');
+      syncBodyScrollLock();
+      renderLessonStep();
+    }
+
+    function startErrorReview() {
+      if (state.errorQueue.length === 0) return;
+      AudioFX.pop();
+      const picked = state.errorQueue.map(id => ALL_EXERCISES[id]).filter(Boolean).slice(0, 6);
+      session = {
+        mode: 'errors', blockId: null, level: null, bonusXp: 35, refTab: picked[0]?.refTab || 'pt',
+        steps: picked.map(ex => ({ kind: 'ex', data: ex })),
+        idx: 0, totalInitialEx: picked.length, correctFirstTry: 0, earnedXp: 0, retriedIds: new Set()
+      };
+      document.getElementById('lessonOverlay').classList.remove('hidden');
+      syncBodyScrollLock();
+      renderLessonStep();
+    }
+
+    function buildExMetaHeader(tagText, refTab) {
+      const chip = refTab
+        ? `<button class="ref-hint-chip" onclick="openOgeMaterials('${refTab}')">Открой 📘 Материалы ОГЭ</button>`
+        : '';
+      return `<div class="ex-meta-row"><div class="ex-type-tag">${tagText}</div>${chip}</div>`;
+    }
+
+    function renderLessonStep() {
+      if (!session) return;
+      const scrollEl = document.getElementById('lessonScroll');
+      const footerEl = document.getElementById('lessonFooter');
+      scrollEl.scrollTop = 0;
+
+      if (session.idx >= session.steps.length) {
+        footerEl.classList.add('hidden');
+        renderLessonComplete();
+        return;
+      }
+
+      const pct = Math.round((session.idx / session.steps.length) * 100);
+      document.getElementById('lessonProgFill').style.width = `${pct}%`;
+
+      const step = session.steps[session.idx];
+      footerEl.classList.add('hidden');
+      footerEl.innerHTML = '';
+
+      if (step.kind === 'theory') {
+        const t = step.data;
+        let visualHtml = '';
+        if (t.visual === 'atom') {
+          const el = ELEMENTS_20.find(e => e.z === t.elZ) || ELEMENTS_20[15];
+          visualHtml = `<div class="flex justify-center mb-2">${renderBohrSVG(el)}</div>`;
+        } else if (t.visual === 'indicators') {
+          visualHtml = `<div class="ph-strip-3 mb-3"><div class="ph-pill" style="background:#ef4444;color:#fff;">Кислая</div><div class="ph-pill" style="background:#8b5cf6;color:#fff;">Нейтр.</div><div class="ph-pill" style="background:#ec4899;color:#fff;">Щёлочь</div></div>`;
+        } else if (t.visual === 'precip_preview') {
+          visualHtml = `<div class="flex justify-center mb-2">${renderFlaskSVG({ liquid: 'rgba(245,158,11,0.18)', precip: '#9a3412', label: 'Fe(OH)₃' })}</div>`;
+        }
+
+        scrollEl.innerHTML = `
+          <div class="ex-type-tag mb-2">💡 Микро-теория</div>
+          <div class="card p-4">
+            <h2 style="font-size:19px;font-weight:900;margin-bottom:10px;">${t.title}</h2>
+            ${visualHtml}
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;">
+              ${t.bullets.map(b => `<li style="font-size:13.5px;line-height:1.45;color:#e2e8f0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">▸</span>${b}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        footerEl.innerHTML = `<button class="btn-3d btn-cyan w-full" onclick="nextLessonStep()">Понятно, к практике! →</button>`;
+        footerEl.classList.remove('hidden');
+        return;
+      }
+
+      const ex = step.data;
+      session.refTab = ex.refTab || session.refTab;
+      if (ex.type === 'choice') renderExChoice(ex, scrollEl);
+      else if (ex.type === 'slider') renderExSlider(ex, scrollEl, footerEl);
+      else if (ex.type === 'tiles') renderExTiles(ex, scrollEl, footerEl);
+      else if (ex.type === 'match') renderExMatch(ex, scrollEl);
+      else if (ex.type === 'labdrop') renderExLabDrop(ex, scrollEl);
+    }
+
+    function renderExChoice(ex, body) {
+      const shuffled = ex.options.map((o, i) => ({ ...o, isCorrect: i === ex.answer })).sort(() => Math.random() - 0.5);
+      let locked = false;
+      body.innerHTML = `
+        ${buildExMetaHeader('🎯 Выбор ответа', ex.refTab)}
+        <div class="ex-prompt">${ex.prompt}</div>
+        <div class="choice-grid" id="exChoiceGrid">
+          ${shuffled.map((o, i) => `<button class="choice-btn" data-idx="${i}">${o.color ? `<span class="swatch-dot" style="background:${o.color}"></span>` : ''}<span>${o.t}</span></button>`).join('')}
+        </div>
+      `;
+      body.querySelectorAll('#exChoiceGrid .choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          const idx = Number(btn.dataset.idx);
+          const ok = shuffled[idx].isCorrect;
+          body.querySelectorAll('#exChoiceGrid .choice-btn').forEach((b, i) => {
+            if (shuffled[i].isCorrect) b.classList.add('correct');
+            else if (i === idx && !ok) b.classList.add('wrong');
+          });
+          handleExerciseResult(ex, ok);
+        });
+      });
+    }
+
+    function renderExSlider(ex, body, footerEl) {
+      let val = ex.start;
+      const fmt = v => (ex.prefix === '+' && v > 0) ? `+${v}` : `${v}`;
+      body.innerHTML = `
+        ${buildExMetaHeader('🎚️ Ползунок', ex.refTab)}
+        <div class="ex-prompt">${ex.prompt}</div>
+        <div class="card slider-card">
+          <div id="slReadout" class="slider-readout mono">${fmt(val)}</div>
+          <div class="slider-controls">
+            <button class="slider-step-btn" id="slMinus">−</button>
+            <input type="range" class="chem-range" id="slInput" min="${ex.min}" max="${ex.max}" value="${val}" />
+            <button class="slider-step-btn" id="slPlus">+</button>
+          </div>
+        </div>
+      `;
+      footerEl.innerHTML = `<button id="slCheckBtn" class="btn-3d btn-cyan w-full">Проверить</button>`;
+      footerEl.classList.remove('hidden');
+
+      const inp = document.getElementById('slInput'), out = document.getElementById('slReadout');
+      const sync = v => { val = Math.max(ex.min, Math.min(ex.max, v)); inp.value = val; out.textContent = fmt(val); AudioFX.pop(); };
+      inp.addEventListener('input', () => sync(Number(inp.value)));
+      document.getElementById('slMinus').addEventListener('click', () => sync(val - 1));
+      document.getElementById('slPlus').addEventListener('click', () => sync(val + 1));
+      document.getElementById('slCheckBtn').addEventListener('click', () => {
+        inp.disabled = true;
+        handleExerciseResult(ex, val === ex.answer);
+      });
+    }
+
+    function renderExTiles(ex, body, footerEl) {
+      const bank = [...ex.bank].sort(() => Math.random() - 0.5);
+      const placed = [];
+      body.innerHTML = `
+        ${buildExMetaHeader('🧩 Сборка формулы', ex.refTab)}
+        <div class="ex-prompt">${ex.prompt}</div>
+        <div class="formula-slots" id="tileSlots"><span style="font-size:12px;color:var(--dim);">Нажимай на плитки ниже</span></div>
+        <div class="tile-bank" id="tileBank"></div>
+      `;
+      footerEl.innerHTML = `<button id="tileCheckBtn" class="btn-3d btn-cyan w-full" disabled>Проверить формулу</button>`;
+      footerEl.classList.remove('hidden');
+
+      function redraw() {
+        const slotsEl = document.getElementById('tileSlots'), bankEl = document.getElementById('tileBank'), checkBtn = document.getElementById('tileCheckBtn');
+        slotsEl.innerHTML = placed.length === 0
+          ? `<span style="font-size:12px;color:var(--dim);">Нажимай на плитки ниже</span>`
+          : placed.map((bIdx, pIdx) => `<button class="chem-tile placed" data-pidx="${pIdx}">${bank[bIdx]}</button>`).join('');
+        slotsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { AudioFX.pop(); placed.splice(Number(b.dataset.pidx), 1); redraw(); }));
+
+        bankEl.innerHTML = bank.map((t, i) => `<button class="chem-tile ${placed.includes(i) ? 'used' : ''}" data-bidx="${i}">${t}</button>`).join('');
+        bankEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { AudioFX.pop(); placed.push(Number(b.dataset.bidx)); redraw(); }));
+        if (checkBtn) checkBtn.disabled = placed.length === 0;
+      }
+      redraw();
+      document.getElementById('tileCheckBtn').addEventListener('click', () => {
+        handleExerciseResult(ex, placed.map(i => bank[i]).join('') === ex.target.join(''));
+      });
+    }
+
+    function renderExMatch(ex, body) {
+      const leftItems = ex.pairs.map((p, i) => ({ id: i, text: p.l })).sort(() => Math.random() - 0.5);
+      const rightItems = ex.pairs.map((p, i) => ({ id: i, text: p.r, color: p.color || null })).sort(() => Math.random() - 0.5);
+      let selL = null, selR = null, matched = new Set(), mistakes = 0;
+
+      body.innerHTML = `
+        ${buildExMetaHeader('🔗 Соедини пары', ex.refTab)}
+        <div class="ex-prompt">${ex.prompt}</div>
+        <div class="match-grid">
+          <div class="match-col" id="matchLeft">${leftItems.map(it => `<button class="match-btn" data-id="${it.id}">${it.text}</button>`).join('')}</div>
+          <div class="match-col" id="matchRight">${rightItems.map(it => `<button class="match-btn" data-id="${it.id}">${it.color ? `<span class="swatch-dot" style="width:16px;height:16px;background:${it.color}"></span>` : ''}<span>${it.text}</span></button>`).join('')}</div>
+        </div>
+      `;
+
+      function tryPair() {
+        if (selL === null || selR === null) return;
+        const lBtn = body.querySelector(`#matchLeft button[data-id="${selL}"]`);
+        const rBtn = body.querySelector(`#matchRight button[data-id="${selR}"]`);
+        if (selL === selR) {
+          AudioFX.chime();
+          matched.add(selL);
+          lBtn.classList.remove('active'); lBtn.classList.add('matched');
+          rBtn.classList.remove('active'); rBtn.classList.add('matched');
+          selL = null; selR = null;
+          if (matched.size === ex.pairs.length) handleExerciseResult(ex, mistakes === 0);
+        } else {
+          AudioFX.err();
+          mistakes++;
+          lBtn.classList.add('wrong-flash'); rBtn.classList.add('wrong-flash');
+          setTimeout(() => { lBtn.classList.remove('active', 'wrong-flash'); rBtn.classList.remove('active', 'wrong-flash'); }, 350);
+          selL = null; selR = null;
+        }
+      }
+      body.querySelectorAll('#matchLeft .match-btn').forEach(b => b.addEventListener('click', () => { AudioFX.pop(); body.querySelectorAll('#matchLeft .match-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selL = Number(b.dataset.id); tryPair(); }));
+      body.querySelectorAll('#matchRight .match-btn').forEach(b => b.addEventListener('click', () => { AudioFX.pop(); body.querySelectorAll('#matchRight .match-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selR = Number(b.dataset.id); tryPair(); }));
+    }
+
+    function renderExLabDrop(ex, body) {
+      let locked = false;
+      body.innerHTML = `
+        ${buildExMetaHeader('🧪 Капельница', ex.refTab)}
+        <div class="ex-prompt">${ex.prompt}</div>
+        <div class="card flask-stage" id="labFlaskStage">${renderFlaskSVG({ liquid: ex.initLiquid, label: ex.flaskLabel })}</div>
+        <div class="reagent-shelf" id="labShelf">
+          ${ex.bottles.map((b, i) => `<button class="bottle-btn" data-idx="${i}"><span>🧪 ${b.label}</span><span style="font-size:10px;color:var(--muted);font-weight:600;">${b.sub}</span></button>`).join('')}
+        </div>
+      `;
+      body.querySelectorAll('#labShelf .bottle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          const b = ex.bottles[Number(btn.dataset.idx)];
+          btn.classList.add('chosen');
+          AudioFX.bubble();
+          document.getElementById('labFlaskStage').innerHTML = renderFlaskSVG({ liquid: b.resLiquid || ex.initLiquid, precip: b.resPrecip || null, bubbles: !!b.resBubbles, label: ex.flaskLabel });
+          setTimeout(() => handleExerciseResult(ex, !!b.correct), 420);
+        });
+      });
+    }
+
+    function handleExerciseResult(ex, isCorrect) {
+      const footerEl = document.getElementById('lessonFooter');
+      if (isCorrect) {
+        AudioFX.chime();
+        session.earnedXp += 10;
+        if (!session.retriedIds.has(ex.id)) session.correctFirstTry++;
+        state.errorQueue = state.errorQueue.filter(id => id !== ex.id);
+        saveState();
+
+        footerEl.innerHTML = `
+          <div class="feedback-bar ok">
+            <div>
+              <div style="font-size:14px;font-weight:900;color:#34d399;">✓ Верно! +10 XP</div>
+              <div style="font-size:12px;color:#d1fae5;margin-top:3px;line-height:1.4;">${ex.explain}</div>
+            </div>
+            <button class="btn-3d btn-emerald w-full" onclick="nextLessonStep()">Дальше →</button>
+          </div>
+        `;
+      } else {
+        AudioFX.err();
+        session.retriedIds.add(ex.id);
+        session.steps.push({ kind: 'ex', data: ex });
+        if (!state.errorQueue.includes(ex.id)) { state.errorQueue.push(ex.id); saveState(); }
+
+        footerEl.innerHTML = `
+          <div class="feedback-bar err">
+            <div>
+              <div style="font-size:14px;font-weight:900;color:#fb7185;">✕ Не совсем так</div>
+              <div style="font-size:12px;color:#ffe4e6;margin-top:3px;line-height:1.4;">${ex.explain}</div>
+            </div>
+            <button class="btn-3d btn-rose w-full" onclick="nextLessonStep()">Понятно, повторим позже →</button>
+          </div>
+        `;
+      }
+      footerEl.classList.remove('hidden');
+    }
+
+    window.nextLessonStep = function() { AudioFX.pop(); session.idx++; renderLessonStep(); };
+
+    function renderLessonComplete() {
+      AudioFX.win();
+      document.getElementById('lessonProgFill').style.width = '100%';
+      updateStreak();
+      const totalXp = session.earnedXp + (session.bonusXp || 20);
+      state.xp += totalXp;
+
+      let levelText = 'Отличная тренировка!';
+      if (session.mode === 'level' && session.blockId) {
+        const done = getBlockDoneLevels(session.blockId);
+        if (!done.includes(session.level)) {
+          done.push(session.level);
+          done.sort();
+          state.completedLevels[session.blockId] = done;
+        }
+        levelText = done.length === 3
+          ? '👑 Все 3 уровня пройдены! Блок закрыт на Золото ★★★'
+          : `★ Получена звезда за Уровень ${session.level}! (${done.length}/3)`;
+      }
+      saveState();
+      renderAll();
+
+      const acc = Math.round((session.correctFirstTry / Math.max(1, session.totalInitialEx)) * 100);
+      document.getElementById('lessonScroll').innerHTML = `
+        <div class="card p-4 text-center" style="margin-top:24px;">
+          <div style="font-size:54px;margin-bottom:8px;">🏆</div>
+          <h2 style="font-size:22px;font-weight:900;margin-bottom:4px;">Уровень пройден!</h2>
+          <p style="font-size:13px;color:var(--amber);font-weight:800;margin-bottom:16px;">${levelText}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;">
+              <div style="font-size:11px;color:var(--muted);">ПОЛУЧЕНО XP</div>
+              <div class="mono" style="font-size:22px;font-weight:900;color:var(--amber);margin-top:2px;">+${totalXp} ⚡</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;">
+              <div style="font-size:11px;color:var(--muted);">ТОЧНОСТЬ</div>
+              <div class="mono" style="font-size:22px;font-weight:900;color:var(--emerald);margin-top:2px;">${acc}%</div>
+            </div>
+          </div>
+          <button class="btn-3d btn-emerald w-full" onclick="closeLesson()">Продолжить</button>
+        </div>
+      `;
+    }
+
+    window.closeLesson = function() {
+      AudioFX.pop();
+      session = null;
+      document.getElementById('lessonOverlay').classList.add('hidden');
+      syncBodyScrollLock();
+      renderAll();
+    };
+
+    // =========================================================================
+    // 9. SANDBOX: ATOM SCANNER & REACTOR
+    // =========================================================================
+    let selectedElZ = 1;
+    function renderAtomScanner() {
+      const el = ELEMENTS_20.find(e => e.z === selectedElZ) || ELEMENTS_20[0];
+      const typeNames = { metal: 'Металл', nonmetal: 'Неметалл', noble: 'Инертный газ' };
+      document.getElementById('atomTypeBadge').textContent = typeNames[el.type];
+      document.getElementById('atomName').textContent = `${el.name} (${el.sym})`;
+      document.getElementById('atomZ').textContent = `+${el.z}`;
+      document.getElementById('atomShells').textContent = el.shells.join(', ');
+      document.getElementById('atomPG').textContent = el.pg;
+      document.getElementById('atomOxide').textContent = el.ox;
+      document.getElementById('atomFact').textContent = el.fact;
+      document.getElementById('bohrSvgWrap').innerHTML = renderBohrSVG(el);
+      document.getElementById('elementsGrid').innerHTML = ELEMENTS_20.map(e => `
+        <button class="el-cell ${e.type} ${e.z === selectedElZ ? 'selected' : ''}" onclick="selectAtom(${e.z})">
+          <span class="el-num mono">${e.z}</span>
+          <span class="el-sym">${e.sym}</span>
+        </button>
+      `).join('');
+    }
+    window.selectAtom = function(z) { AudioFX.pop(); selectedElZ = z; renderAtomScanner(); };
+
+    function runReactor() {
+      const r1 = document.getElementById('reag1').value, r2 = document.getElementById('reag2').value;
+      AudioFX.bubble();
+      let liquid = 'rgba(148,163,184,0.2)', precip = null, bubbles = false;
+      let title = 'Реакция не идёт', eq = 'Нет видимых признаков (нет осадка, газа или воды)';
+      const pair = [r1, r2].sort().join('+');
+      if (r2 === 'Phen') {
+        if (r1 === 'NaOH') { liquid = '#ec4899'; title = 'Малиновое окрашивание!'; eq = 'Фенолфталеин в щелочной среде → малиновый'; }
+        else { title = 'Бесцветный раствор'; eq = 'Фенолфталеин реагирует только на щёлочи'; }
+      } else if (r2 === 'Litmus') {
+        if (r1 === 'HCl') { liquid = '#ef4444'; title = 'Красный цвет!'; eq = 'Лакмус в кислой среде → красный'; }
+        else if (r1 === 'NaOH') { liquid = '#3b82f6'; title = 'Синий цвет!'; eq = 'Лакмус в щелочной среде → синий'; }
+        else { liquid = '#8b5cf6'; title = 'Фиолетовый (нейтральная)'; eq = 'Среда близка к нейтральной'; }
+      } else if (r2 === 'MO') {
+        if (r1 === 'HCl') { liquid = '#ef4444'; title = 'Красный цвет!'; eq = 'Метилоранж в кислой среде → красный'; }
+        else if (r1 === 'NaOH') { liquid = '#eab308'; title = 'Жёлтый цвет!'; eq = 'Метилоранж в щелочной среде → жёлтый'; }
+        else { liquid = '#f97316'; title = 'Оранжевый цвет'; eq = 'Метилоранж в нейтральной среде → оранжевый'; }
+      } else if (pair === 'FeCl3+NaOH') { liquid = 'rgba(245,158,11,0.18)'; precip = '#9a3412'; title = 'Бурый осадок Fe(OH)₃ ↓'; eq = 'FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl'; }
+      else if (pair === 'CuSO4+NaOH') { liquid = 'rgba(56,189,248,0.18)'; precip = '#38bdf8'; title = 'Голубой осадок Cu(OH)₂ ↓'; eq = 'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄'; }
+      else if (pair === 'AgNO3+HCl' || pair === 'AgNO3+NaCl') { liquid = 'rgba(226,232,240,0.16)'; precip = '#f8fafc'; title = 'Белый творожистый AgCl ↓'; eq = `${r1} + ${r2} → AgCl↓ + ...`; }
+      else if (pair === 'AgNO3+KI') { liquid = 'rgba(250,204,21,0.15)'; precip = '#facc15'; title = 'Ярко-жёлтый осадок AgI ↓'; eq = 'AgNO₃ + KI → AgI↓ + KNO₃'; }
+      else if (pair === 'BaCl2+Na2SO4') { liquid = 'rgba(255,255,255,0.15)'; precip = '#ffffff'; title = 'Белый осадок BaSO₄ ↓'; eq = 'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl'; }
+      else if (pair === 'HCl+Na2CO3') { liquid = 'rgba(34,211,238,0.2)'; bubbles = true; title = 'Бурное выделение газа CO₂ ↑'; eq = 'Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑'; }
+      else if (pair === 'HCl+NaOH') { liquid = 'rgba(34,211,238,0.22)'; title = 'Реакция нейтрализации'; eq = 'HCl + NaOH → NaCl + H₂O'; }
+      document.getElementById('reactorFlaskWrap').innerHTML = renderFlaskSVG({ liquid, precip, bubbles });
+      document.getElementById('reactorEffectTitle').textContent = title;
+      document.getElementById('reactorEquation').textContent = eq;
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & EVENTS
+    // =========================================================================
+    function renderAll() {
+      renderHeader();
+      renderPath();
+      renderProfile();
+      renderAtomScanner();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.bottom-nav .nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tab;
+          if (t === 'materials-trigger') { openOgeMaterials('pt'); return; }
+          AudioFX.pop();
+          ['path', 'sandbox', 'profile'].forEach(id => document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== t));
+          document.querySelectorAll('.bottom-nav .nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      document.getElementById('hdrMaterialsBtn').addEventListener('click', () => openOgeMaterials('pt'));
+      document.getElementById('inLessonMaterialsBtn').addEventListener('click', () => openOgeMaterials(session ? session.refTab : 'pt'));
+      document.getElementById('closeOgeModalBtn').addEventListener('click', () => {
+        AudioFX.pop();
+        document.getElementById('ogeModal').classList.add('hidden');
+        syncBodyScrollLock();
+      });
+
+      document.getElementById('closeDiffModalBtn').addEventListener('click', () => { AudioFX.pop(); closeDifficultyModal(); });
+      document.getElementById('diffModal').addEventListener('click', e => { if (e.target.id === 'diffModal') closeDifficultyModal(); });
+
+      document.querySelectorAll('#ogeTabs .oge-tab-btn').forEach(b => {
+        b.addEventListener('click', () => { AudioFX.pop(); switchOgeTab(b.dataset.ogetab); });
+      });
+
+      document.getElementById('ptSearchInput').addEventListener('input', renderPeriodicTable);
+      document.getElementById('ptZoomBtn').addEventListener('click', e => {
+        AudioFX.pop();
+        ptLarge = !ptLarge;
+        e.currentTarget.textContent = ptLarge ? '🔍 Компактно' : '🔍 Крупно';
+        renderPeriodicTable();
+      });
+
+      document.querySelectorAll('#solFilters .f-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.pop();
+          solFilter = btn.dataset.solf;
+          document.querySelectorAll('#solFilters .f-chip').forEach(b => b.classList.toggle('active', b === btn));
+          renderSolubilityTable();
+        });
+      });
+
+      document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.pop();
+          const sub = btn.dataset.sub;
+          document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('sandbox-atom').classList.toggle('hidden', sub !== 'atom');
+          document.getElementById('sandbox-reactor').classList.toggle('hidden', sub !== 'reactor');
+        });
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        AudioFX.muted = !AudioFX.muted;
+        state.muted = AudioFX.muted;
+        saveState();
+        renderHeader();
+        if (!AudioFX.muted) AudioFX.pop();
+      });
+
+      document.getElementById('startEndlessBtn').addEventListener('click', startEndlessShift);
+      document.getElementById('startErrorReviewBtn').addEventListener('click', startErrorReview);
+      document.getElementById('closeLessonBtn').addEventListener('click', closeLesson);
+      document.getElementById('mixBtn').addEventListener('click', runReactor);
+      document.getElementById('reactorFlaskWrap').innerHTML = renderFlaskSVG();
+
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('hidden');
+        syncBodyScrollLock();
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+        syncBodyScrollLock();
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = defaultState();
+        saveState();
+        document.getElementById('resetModal').classList.add('hidden');
+        syncBodyScrollLock();
+        renderAll();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
